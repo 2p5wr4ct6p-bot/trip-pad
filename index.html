@@ -5890,6 +5890,10 @@ try{ renderExtras(); }catch(e){}
 (function(){
 const PMAP={"VSA":["vsa",500],"GAP":["gap",100],"9H / SiO2":["nineh",200],"Key Wise":["key",100],"Tire & Wheel":["tfs",100],"Maintenance":["ppm",150],"RX":["star",100]};
 const tpls={};
+const sheetFontDone={};
+async function sheetFonts(id){ try{ if(!sheetFontDone[id]){ sheetFontDone[id]=1; const css=(tplHTML(id).match(/@font-face\s*\{[^}]*\}/g)||[]).join("\n"); if(css){ const st=document.createElement("style"); st.dataset.sheetFonts=id; st.textContent=css; document.head.append(st); } }
+  const fam=[...new Set((tplHTML(id).match(/@font-face\s*\{[^}]*font-family:\s*['"]?([^;'"]+)/g)||[]).map(s=>s.replace(/.*font-family:\s*['"]?/,"")))];
+  await Promise.all(fam.flatMap(f=>["400","700","italic 700"].map(w=>document.fonts.load(w+" 16px \""+f+"\"").catch(()=>{})))); if(document.fonts&&document.fonts.ready) await document.fonts.ready; }catch(e){} }
 function tplHTML(id){ if(tpls[id]) return tpls[id]; const b=atob(document.getElementById(id).textContent.trim()), u=new Uint8Array(b.length); for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i); return tpls[id]=new TextDecoder().decode(u); }
 function cycUnits(d){ if(typeof cycleOf!=="function"||!d.date) return ""; const c=cycleOf(d.date); const list=deals.filter(x=>x.id!==d.id&&x.status!=="unwound"&&x.date>=c.start&&x.date<=c.end&&(x.date<d.date||(x.date===d.date&&(x.created||0)<=(d.created||0))));
   return list.reduce((s,x)=>s+(x.split?.5:1),0)+(d.status==="unwound"?0:(d.split?.5:1)); }
@@ -5958,7 +5962,7 @@ window.openPayPlan=d=>openDealSheet("pp",d);
 let jspdfLoading=null;
 function loadJsPDF(){ if(window.jspdf) return Promise.resolve(); if(jspdfLoading) return jspdfLoading; jspdfLoading=new Promise((ok,bad)=>{ const sc=document.createElement("script"); sc.src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"; sc.onload=ok; sc.onerror=()=>{ jspdfLoading=null; bad(new Error("load")); }; document.head.append(sc); }); return jspdfLoading; }
 async function sheetPDF(o,d,K){ const btn=o.querySelector(".pp-pdf"); if(btn.disabled) return; btn.disabled=true; const lbl="📄 PDF"; btn.textContent="Making…";
-  try{ await Promise.all([loadH2C(),loadJsPDF()]); const w=o.querySelector(".pp-frame").contentWindow, doc=w.document, el=doc.getElementById(K.target);
+  try{ await Promise.all([loadH2C(),loadJsPDF(),sheetFonts(K.tpl)]); const w=o.querySelector(".pp-frame").contentWindow, doc=w.document, el=doc.getElementById(K.target);
     if(doc.fonts&&doc.fonts.ready) await doc.fonts.ready;
     const canvas=await html2canvas(el,{backgroundColor:K.bg,scale:2,logging:false,windowWidth:Math.max(1200,K.w+80),width:K.w,onclone:cd=>{ const t=cd.getElementById(K.target); t.style.width=K.w+"px"; t.style.maxWidth="none"; t.style.zoom="1"; t.style.transform="none"; t.style.boxShadow="none"; }});
     const {jsPDF}=window.jspdf, pdf=new jsPDF({unit:"pt",format:"letter",orientation:"portrait"}), PW=612, PH=792, M=18;
@@ -5976,7 +5980,7 @@ async function sheetPDF(o,d,K){ const btn=o.querySelector(".pp-pdf"); if(btn.dis
   }catch(e){ console.error(e); btn.textContent=lbl; setNote("Couldn't make the PDF. Try Print instead.","warn"); }
   btn.disabled=false; return false; }
 /* both sheets in one PDF */
-async function capture(kind,d){ const K=KINDS[kind]; const fr=document.createElement("iframe"); fr.setAttribute("aria-hidden","true"); fr.style.cssText="position:fixed;left:-12000px;top:0;width:1200px;height:1700px;border:0;visibility:hidden";
+async function capture(kind,d){ const K=KINDS[kind]; await sheetFonts(K.tpl); const fr=document.createElement("iframe"); fr.setAttribute("aria-hidden","true"); fr.style.cssText="position:fixed;left:-12000px;top:0;width:1200px;height:1700px;border:0;visibility:hidden";
   const data=JSON.stringify(K.data(d)).replace(/</g,"\\u003c"); document.body.append(fr);
   await new Promise(ok=>{ fr.onload=ok; fr.srcdoc=tplHTML(K.tpl).replace("<head>","<head><script>window."+K.key+"="+data+";window.__ppCfg="+JSON.stringify(window.ppCfg?ppCfg():null).replace(/</g,"\\u003c")+";<\/script>"); });
   const doc=fr.contentDocument; if(doc.fonts&&doc.fonts.ready) await doc.fonts.ready; await new Promise(r=>setTimeout(r,120));
@@ -7170,7 +7174,7 @@ setTimeout(()=>{ try{ renderBars(); }catch(e){} },500); setInterval(()=>{ try{ r
 <script>
 if("serviceWorker" in navigator){ window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{})); }
 /* update check: when the app comes back to the front, look for a newer version and offer it */
-var TP_BUILD="trip-pad-v141", tpChecked=0;
+var TP_BUILD="trip-pad-v142", tpChecked=0;
 function tpCheckUpdate(){ if(Date.now()-tpChecked<60000) return; tpChecked=Date.now();
   fetch("sw.js?u="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{ const m=/VERSION\s*=\s*"([^"]+)"/.exec(t||""); if(!m||m[1]===TP_BUILD||document.getElementById("tpUpd")) return;
     const b=document.createElement("button"); b.id="tpUpd"; b.type="button"; b.textContent="✨ New Trip Pad update — tap to load";
