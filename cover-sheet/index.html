@@ -852,5 +852,14 @@
   paint();
 })();
 </script>
+<script>
+(function(){
+  var d=document.getElementById('f_down'); if(!d) return;
+  d.setAttribute('inputmode','decimal'); d.setAttribute('autocomplete','off'); d.placeholder='Numbers only, like 2,500.00';
+  function clean(){ var v=d.value, c=v.replace(/[^0-9.,]/g,''); if(c===v) return; var p=d.selectionStart, cut=v.slice(0,p).replace(/[^0-9.,]/g,'').length; d.value=c; try{ d.setSelectionRange(cut,cut); }catch(e){} }
+  document.addEventListener('input',function(e){ if(e.target===d) clean(); },true);
+  clean();
+})();
+</script>
 </body>
 </html>
