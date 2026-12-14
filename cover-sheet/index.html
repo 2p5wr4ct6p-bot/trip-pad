@@ -821,5 +821,31 @@
   paint();
 })();
 </script>
+<style>
+.bchips{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}
+.bchips button{border:1px solid var(--ui-border);background:#fff;border-radius:5px;padding:7px 10px;font:700 12px 'Liberation Sans',Arial,sans-serif;cursor:pointer;min-height:34px}
+.bchips button[aria-pressed="true"]{background:var(--lime);border-color:#9bb400}
+</style>
+<script>
+(function(){
+  var inp=document.getElementById('f_bank'); if(!inp) return;
+  var L=[['TFS','TFS'],['Ally','ALLY'],['Chase','CHASE'],['BofA','BANK OF AMERICA'],['Wells Fargo','WELLS FARGO'],['Capital One','CAPITAL ONE'],['Santander','SANTANDER'],['Westlake','WESTLAKE'],['Exeter','EXETER'],['AmeriCredit','AMERICREDIT'],['GLS','GLS'],['First Help','FIRST HELP'],['Redwood Credit Union','REDWOOD CREDIT UNION'],['Other','']];
+  var box=document.createElement('div'); box.className='bchips'; box.setAttribute('role','group'); box.setAttribute('aria-label','Bank');
+  L.forEach(function(x){ var b=document.createElement('button'); b.type='button'; b.textContent=x[0]; b.dataset.v=x[1]; if(!x[1]) b.dataset.other='1'; box.appendChild(b); });
+  var row=inp.closest('.frow'); row.parentNode.insertBefore(box,row);
+  var lab=inp.parentNode.querySelector('label'); if(lab) lab.textContent='Bank (or type one)';
+  var other=false;
+  function set(v){ inp.value=v; inp.dispatchEvent(new Event('input',{bubbles:true})); }
+  function paint(){ var v=inp.value.toUpperCase().trim(), hit=false;
+    box.querySelectorAll('button').forEach(function(b){ if(b.dataset.other) return; var on=!other&&!!v&&v===b.dataset.v; if(on) hit=true; b.setAttribute('aria-pressed',String(on)); });
+    box.querySelector('[data-other]').setAttribute('aria-pressed',String(other||(!!v&&!hit))); }
+  box.addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; var on=b.getAttribute('aria-pressed')==='true';
+    if(b.dataset.other){ other=!on; if(other){ set(''); inp.focus(); } else set(''); paint(); return; }
+    other=false; set(on?'':b.dataset.v); paint(); });
+  inp.addEventListener('input',paint);
+  var cl=document.getElementById('clearBtn'); if(cl) cl.addEventListener('click',function(){ setTimeout(function(){ other=false; paint(); },0); });
+  paint();
+})();
+</script>
 </body>
 </html>
