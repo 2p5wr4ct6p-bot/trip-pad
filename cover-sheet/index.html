@@ -1027,6 +1027,7 @@
       var d='M'+f(P[0][0])+' '+f(P[0][1]);
       for(var i=0;i<P.length-1;i++){ var p0=P[i-1]||P[i], p1=P[i], p2=P[i+1], p3=P[i+2]||p2;
         d+=' C'+f(p1[0]+(p2[0]-p0[0])/6)+' '+f(p1[1]+(p2[1]-p0[1])/6)+' '+f(p2[0]-(p3[0]-p1[0])/6)+' '+f(p2[1]-(p3[1]-p1[1])/6)+' '+f(p2[0])+' '+f(p2[1]); }
+      if(INK.toLowerCase()==='#c6e500') out+='<path d="'+d+'" fill="none" stroke="#111" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>';
       out+='<path d="'+d+'" fill="none" stroke="'+INK+'" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>'; });
     ink.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 60" width="280" height="60" style="display:block;width:100%;height:100%">'+out+'</svg>'; }
   function enc(){ return 'v2:'+G.map(function(s){ return s.map(function(p){ return p[0]+','+p[1]+','+p[2]; }).join(' '); }).join('|'); }
@@ -1313,6 +1314,9 @@
 .sgname input{flex:1;padding:7px 8px;border:1px solid var(--ui-border);border-radius:5px;font-size:16px;text-transform:uppercase}
 .sgname button{border:0;border-radius:5px;background:var(--lime);font-weight:700;padding:7px 14px}
 .sgnote{font-size:11px;color:#777;margin:6px 0 0}
+.sgconf{width:100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#fff4f4;border:1px solid #e8b4b6;border-radius:8px;padding:10px;margin-top:4px}
+.sgconf span{flex:1 1 100%;font-size:13px;font-weight:700;color:#7a1c1f}
+.sgsave .sgconf .yes{background:#c0262d;border-color:#c0262d;color:#fff}
 </style>
 <script>
 (function(){
@@ -1323,12 +1327,15 @@
   field.append(box);
   var list=box.querySelector('.list'), sb=box.querySelector('.savebtn'), nm=box.querySelector('.sgname'), ni=nm.querySelector('input');
   var appr=function(){ return ((document.getElementById('f_appr')||{}).value||'').trim().toUpperCase(); };
+  var pend='';
   function paint(){ var o=get(), names=Object.keys(o).sort(), a=appr(); list.innerHTML='';
     if(!names.length){ var e=document.createElement('span'); e.className='sgnote'; e.style.margin='0'; e.textContent='None yet. Sign above, then tap Save.'; list.append(e); }
     names.forEach(function(n){ var b=document.createElement('button'); b.type='button'; b.textContent='✍️ Use '+n.charAt(0)+n.slice(1).toLowerCase(); if(n===a) b.classList.add('sugg');
       b.addEventListener('click',function(e){ if(e.target.classList.contains('x')) return; S.apply(o[n].sig); });
       var x=document.createElement('span'); x.className='x'; x.textContent='✕'; x.setAttribute('role','button'); x.setAttribute('aria-label','Delete '+n+' signature');
-      x.addEventListener('click',function(){ var q=get(); delete q[n]; put(q); paint(); }); b.append(x); list.append(b); });
+      x.addEventListener('click',function(){ pend=n; paint(); }); b.append(x); list.append(b); });
+    if(pend&&o[pend]){ var cf=document.createElement('div'); cf.className='sgconf'; cf.setAttribute('role','alertdialog'); var t=document.createElement('span'); t.textContent='Are you sure you want to delete '+pend.charAt(0)+pend.slice(1).toLowerCase()+'\'s signature?'; var y=document.createElement('button'); y.type='button'; y.className='yes'; y.textContent='Yes, delete'; var c=document.createElement('button'); c.type='button'; c.textContent='Cancel';
+      y.addEventListener('click',function(){ var q=get(); delete q[pend]; put(q); pend=''; paint(); }); c.addEventListener('click',function(){ pend=''; paint(); }); cf.append(t,y,c); list.append(cf); setTimeout(function(){ y.focus(); },0); }
     sb.disabled=!S.has(); }
   sb.addEventListener('click',function(){ if(!S.has()) return; nm.hidden=!nm.hidden; if(!nm.hidden){ ni.value=appr(); ni.focus(); ni.select(); } });
   function save(){ var n=ni.value.trim().toUpperCase(); if(!n||!S.has()) return; var o=get(); o[n]={sig:S.enc(),t:Date.now()}; put(o); nm.hidden=true; paint(); }
@@ -1346,7 +1353,7 @@
 <script>
 (function(){
   var S=window.dsSig, btns=document.querySelector('.sgbtns'); if(!S||!btns||!S.color) return;
-  var C=[['Navy','#101c55'],['Black','#111111'],['Blue','#1d4ed8'],['Green','#166534'],['Red','#b91c1c']];
+  var C=[['Navy','#101c55'],['Black','#111111'],['Blue','#1d4ed8'],['Green','#166534'],['Red','#b91c1c'],['Orange','#ea580c'],['Volt','#c6e500']];
   var row=document.createElement('div'); row.className='inkrow'; row.innerHTML='<span>Ink</span>'; btns.after(row);
   C.forEach(function(c){ var b=document.createElement('button'); b.type='button'; b.style.background=c[1]; b.dataset.c=c[1]; b.title=c[0]; b.setAttribute('aria-label',c[0]+' ink'); b.addEventListener('click',function(){ S.color(c[1]); paint(); }); row.append(b); });
   function paint(){ var cur=S.getColor(); row.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed',String(b.dataset.c===cur)); }); }
