@@ -1033,7 +1033,7 @@
   function enc(){ return 'v2:'+G.map(function(s){ return s.map(function(p){ return p[0]+','+p[1]+','+p[2]; }).join(' '); }).join('|'); }
   function dec(t){ t=String(t||''); if(!t) return []; var v2=t.indexOf('v2:')===0; if(v2) t=t.slice(3);
     return t.split('|').map(function(s){ var i=0; return s.split(' ').map(function(p){ var a=p.split(','); return [+a[0],+a[1]*(v2?1:1000/1000),v2?+a[2]:(i++)*16]; }).filter(function(p){ return !isNaN(p[0])&&!isNaN(p[1]); }); }).filter(function(s){ return s.length; }); }
-  function fmt(t){ var d=new Date(t); return (src==='saved'?'SAVED SIGNATURE · APPLIED ':'SIGNED ')+(d.getMonth()+1)+'/'+d.getDate()+'/'+d.getFullYear()+' '+d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}).toUpperCase(); }
+  function fmt(t){ var d=new Date(t); return 'SIGNED '+(d.getMonth()+1)+'/'+d.getDate()+'/'+d.getFullYear()+' '+d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}).toUpperCase(); }
   function paint(redrawPad){ padEl.classList.toggle('has',!!G.length); und.disabled=clr.disabled=!G.length; row.classList.toggle('signed',!!G.length); at.textContent=G.length&&when?fmt(+when):''; if(redrawPad) drawPad(); drawInk(); }
   function readPad(){ var s=W/cssW(); G=pad.toData().map(function(g){ var t0=g.points.length?g.points[0].time:0; return g.points.map(function(p){ return [Math.round(p.x*s),Math.round(p.y*s),Math.round(p.time-t0)]; }); }).filter(function(s){ return s.length; }); }
   function smooth(s){ if(s.length<4) return s; var o=[s[0]]; for(var k=0;k<2;k++){ o=[s[0]]; for(var i=1;i<s.length-1;i++){ var a=s[i-1],b=s[i],c=s[i+1]; o.push([Math.round((a[0]+2*b[0]+c[0])/4),Math.round((a[1]+2*b[1]+c[1])/4),b[2]]); } o.push(s[s.length-1]); s=o; } return o; }
@@ -1323,7 +1323,7 @@
   var S=window.dsSig, field=document.querySelector('.sgpad'); if(!S||!field) return; field=field.closest('.field');
   var KEY='dealcover.sigs', get=function(){ try{ return JSON.parse(localStorage.getItem(KEY)||'{}')||{}; }catch(e){ return {}; } }, put=function(o){ try{ localStorage.setItem(KEY,JSON.stringify(o)); }catch(e){} };
   var box=document.createElement('div'); box.className='sgsave';
-  box.innerHTML='<div class="lbl2">Saved signatures</div><div class="row list"></div><div class="row" style="margin-top:8px"><button type="button" class="savebtn">💾 Save this signature</button></div><div class="sgname" hidden><input type="text" maxlength="24" placeholder="Whose signature?"><button type="button">Save</button></div><p class="sgnote">Saved signatures stay on this device. Using one prints “SAVED SIGNATURE” with the date, so it\'s clear it wasn\'t signed live.</p>';
+  box.innerHTML='<div class="lbl2">Saved signatures</div><div class="row list"></div><div class="row" style="margin-top:8px"><button type="button" class="savebtn">💾 Save this signature</button></div><div class="sgname" hidden><input type="text" maxlength="24" placeholder="Whose signature?"><button type="button">Save</button></div><p class="sgnote">Saved signatures stay on this device. Using one prints “SIGNED” with today\'s date and time.</p>';
   field.append(box);
   var list=box.querySelector('.list'), sb=box.querySelector('.savebtn'), nm=box.querySelector('.sgname'), ni=nm.querySelector('input');
   var appr=function(){ return ((document.getElementById('f_appr')||{}).value||'').trim().toUpperCase(); };
