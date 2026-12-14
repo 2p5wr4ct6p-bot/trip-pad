@@ -827,6 +827,8 @@
 .bchips button[data-c]{color:var(--bc);border-color:color-mix(in srgb,var(--bc) 45%,#fff)}
 .bchips button[aria-pressed="true"]{background:var(--lime);border-color:#9bb400}
 .bchips button[data-c][aria-pressed="true"]{background:var(--bc);border-color:var(--bc);color:#fff}
+.bchips button[data-c]::before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--bc);margin-right:7px;vertical-align:0}
+.bchips button[data-c][aria-pressed="true"]::before{background:#fff}
 </style>
 <script>
 (function(){
