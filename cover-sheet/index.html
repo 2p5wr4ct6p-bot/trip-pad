@@ -1492,7 +1492,7 @@ body.locked .form-panel{opacity:.55}
 .sheet.compact .sigrow.signed{margin-top:50px}
 .sheet.compact .needwhy{bottom:-2px}
 .sheet.compact .vhint{display:none}
-@media print{ .sheet{padding:14px 18px 10px} }
+@media print{ .sheet{padding:14px 18px 10px;zoom:1!important} .viewfab,.ptabs,.bph,.fsig,.licframe,.mwarn,.lockbar,.recpanel,.dupw{display:none!important} html,body{height:auto!important;min-height:0!important} }
 </style>
 <script>
 (function(){
@@ -1502,10 +1502,10 @@ body.locked .form-panel{opacity:.55}
   window.dcFill=function(doc,ratio){ var s=doc.getElementById('sheet'); if(!s) return; s.classList.add('compact'); var W=s.offsetWidth||816, h=s.offsetHeight, extra=Math.floor(W*ratio)-4-h;
     if(extra>0){ var els=[].slice.call(s.querySelectorAll('.bar,.foot')).filter(function(e){ return !e.closest('.clist')||e.parentNode.classList.contains('clist')===false; }); var per=extra/(els.length||1);
       els.forEach(function(e){ var cur=parseFloat((doc.defaultView||window).getComputedStyle(e).marginTop)||0; e.style.marginTop=(cur+per)+'px'; if(doc===document) touched.push(e); }); } };
-  window.addEventListener('beforeprint',function(){ window.dcFill(document,10.5/8);
+  var zSave='', tSave=''; window.addEventListener('beforeprint',function(){ tSave=document.body.classList.contains('t-form')?'t-form':document.body.classList.contains('t-sheet')?'t-sheet':''; if(tSave) document.body.classList.remove(tSave); zSave=sh.style.zoom; sh.style.zoom='1'; window.dcFill(document,10.4/8);
     var wrap=document.querySelector('.preview-wrap'); sh.style.transform=''; var nW=sh.offsetWidth, nH=sh.offsetHeight, s=Math.min(8*96/nW,10.5*96/nH,1);
     document.documentElement.style.setProperty('--pscale',s); if(wrap) wrap.style.setProperty('--wrapH',Math.ceil(nH*s)+'px'); });
-  window.addEventListener('afterprint',function(){ sh.classList.remove('compact'); touched.forEach(function(e){ e.style.marginTop=''; }); touched=[]; });
+  window.addEventListener('afterprint',function(){ sh.classList.remove('compact'); touched.forEach(function(e){ e.style.marginTop=''; }); touched=[]; sh.style.zoom=zSave; if(tSave) document.body.classList.add(tSave); window.dispatchEvent(new Event('resize')); });
 })();
 </script>
 <style>
