@@ -129,7 +129,7 @@
   .foot{display:grid;grid-template-columns:1fr 300px;align-items:end;margin-top:14px;gap:16px}
   .tracker{font-size:11px;color:var(--lime);font-weight:700;font-style:italic;background:#000;display:inline-block;padding:2px 6px}
   .approved{font-style:italic;font-weight:700;font-size:30px;margin-top:6px}
-  .approved .who{color:var(--lime)}
+  .approved .who{color:var(--lime);text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000,0 -1px 0 #000,0 1px 0 #000,-1px 0 0 #000,1px 0 0 #000}
   .sigline{margin-top:26px;border-top:2px solid #000;width:300px}
   .sigcap{font-size:9px;font-weight:700;letter-spacing:.5px}
   .barcode svg{width:100%;height:auto;display:block}
@@ -859,6 +859,113 @@
   function clean(){ var v=d.value, c=v.replace(/[^0-9.,]/g,''); if(c===v) return; var p=d.selectionStart, cut=v.slice(0,p).replace(/[^0-9.,]/g,'').length; d.value=c; try{ d.setSelectionRange(cut,cut); }catch(e){} }
   document.addEventListener('input',function(e){ if(e.target===d) clean(); },true);
   clean();
+})();
+</script>
+<style>
+.vhint{font-size:11px;margin:3px 0 0;font-weight:700;color:#777}
+.vhint.ok{color:#1a7f37}.vhint.bad{color:#c0262d}
+.tchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.tchips button{border:1px solid var(--ui-border);background:#fff;border-radius:5px;padding:6px 9px;font:700 11.5px 'Liberation Sans',Arial,sans-serif;cursor:pointer;min-height:32px}
+.tchips button:active{background:var(--lime)}
+.mwarn{width:100%;background:#fff200;color:#111;border-radius:6px;padding:8px 12px;font-size:13px;font-weight:700}
+.mwarn:empty{display:none}
+</style>
+<script>
+(function(){
+  var $=function(id){ return document.getElementById(id); };
+  function fire(el){ el.dispatchEvent(new Event('input',{bubbles:true})); }
+  var busy=false;
+  var fl=window.dsFill; if(fl) window.dsFill=function(d){ busy=true; try{ fl(d); } finally{ busy=false; } };
+
+  /* 1. checklist by deal type */
+  var CU=/credit union|\bcu\b|redwood|patelco|golden 1|travis|alliant|navy federal|penfed|safe credit|star one|first tech|mission fed|keypoint|bay fed|stanford fed|sf fire/i;
+  function setRed(key,on){ var c=document.querySelector('.citem[data-key="'+key+'"]'), l=c&&c.querySelector('.lab'); if(!l) return; l.classList.toggle('redact',on); l.setAttribute('aria-pressed',String(on)); }
+  function applyType(){ if(busy) return; var st=document.querySelector('input[name="struct"]:checked'), cash=!!st&&st.value==='CASH', bank=($('f_bank')||{}).value||'';
+    ['APPROVAL','MLA FORM','CREDIT APP','CREDIT BUREAU'].forEach(function(k){ setRed('saleChecklist:'+k,cash); });
+    var cu=CU.test(bank); ['CU REFERENCES','CU MEMBERSHIP FORM'].forEach(function(k){ setRed('saleChecklist:'+k,!cu); }); }
+  document.querySelectorAll('input[name="struct"]').forEach(function(r){ r.addEventListener('change',applyType); });
+  document.querySelectorAll('.box[data-s]').forEach(function(b){ b.addEventListener('click',function(){ setTimeout(applyType,0); }); });
+  if($('f_bank')) $('f_bank').addEventListener('input',function(){ if(!busy) applyType(); });
+
+  /* 4. numbers */
+  function clean(el,re){ var v=el.value, c=v.replace(re,''); if(c===v) return; var p=el.selectionStart, k=v.slice(0,p).replace(re,'').length; el.value=c; try{ el.setSelectionRange(k,k); }catch(e){} }
+  function commas(el){ var v=el.value.replace(/,/g,''); if(!v||!/^\d*\.?\d*$/.test(v)) return; var a=v.split('.'), i=(a[0].replace(/^0+(?=\d)/,'')||'0').replace(/\B(?=(\d{3})+(?!\d))/g,','); var out=i+(a.length>1?'.'+a[1].slice(0,2):''); if(out!==el.value){ el.value=out; fire(el); } }
+  ['f_bankfee','f_rebate','f_down'].forEach(function(id){ var el=$(id); if(!el) return; el.setAttribute('inputmode','decimal'); el.setAttribute('autocomplete','off');
+    document.addEventListener('input',function(e){ if(e.target===el) clean(el,/[^0-9.,]/g); },true); el.addEventListener('blur',function(){ commas(el); }); });
+  if($('f_deal')){ var dl=$('f_deal'); dl.setAttribute('inputmode','numeric'); document.addEventListener('input',function(e){ if(e.target===dl) clean(dl,/[^0-9]/g); },true); }
+
+  /* 5. phones */
+  function phone(el){ var d=el.value.replace(/\D/g,''); if(d.length===11&&d[0]==='1') d=d.slice(1); d=d.slice(0,10); var o=d.length>6?'('+d.slice(0,3)+') '+d.slice(3,6)+'-'+d.slice(6):d.length>3?'('+d.slice(0,3)+') '+d.slice(3):d; if(o!==el.value) el.value=o; }
+  ['f_bphone','f_cphone'].forEach(function(id){ var el=$(id); if(!el) return; el.setAttribute('inputmode','tel'); document.addEventListener('input',function(e){ if(e.target===el) phone(el); },true); });
+
+  /* 3. VIN check */
+  var TR={A:1,B:2,C:3,D:4,E:5,F:6,G:7,H:8,J:1,K:2,L:3,M:4,N:5,P:7,R:9,S:2,T:3,U:4,V:5,W:6,X:7,Y:8,Z:9}, WT=[8,7,6,5,4,3,2,10,0,9,8,7,6,5,4,3,2], YC='ABCDEFGHJKLMNPRSTVWXY123456789';
+  function vinYear(v){ var i=YC.indexOf(v[9]); if(i<0) return 0; var y=2010+i, max=new Date().getFullYear()+1; return y>max?y-30:y; }
+  function vinMake(v){ if(/^(JTH|JTJ|2T2|58A)/.test(v)) return 'LEXUS'; if(/^(JT|[2-5]T|6T1|7T)/.test(v)) return 'TOYOTA'; return ''; }
+  function vinCheck(v){ var s=0; for(var i=0;i<17;i++){ var c=v[i], n=/\d/.test(c)?+c:TR[c]; if(n==null) return false; s+=n*WT[i]; } var r=s%11; return v[8]===(r===10?'X':String(r)); }
+  function vin(which){ var el=$('f_'+which+'vin'); if(!el) return; var h=document.createElement('p'); h.className='vhint'; el.after(h);
+    function run(){ var v=el.value.toUpperCase().replace(/\s/g,''); if(!v){ h.textContent=''; h.className='vhint'; return; }
+      if(/[IOQ]/.test(v)){ h.textContent="A VIN can't have I, O or Q. Check for 1 or 0."; h.className='vhint bad'; return; }
+      if(/[^A-Z0-9]/.test(v)){ h.textContent='Only letters and numbers in a VIN.'; h.className='vhint bad'; return; }
+      if(v.length!==17){ h.textContent=v.length+' of 17 characters'; h.className='vhint'+(v.length>17?' bad':''); return; }
+      var y=vinYear(v), mk=vinMake(v), ok=vinCheck(v);
+      h.textContent=ok?('✓ Looks right'+(y?' · '+y:'')+(mk?' '+mk:'')):'17 characters, but the check digit is off. Double-check it.'; h.className='vhint '+(ok?'ok':'bad');
+      var ym=$('f_'+which+'ym'); if(ok&&ym&&!ym.value.trim()&&y&&!busy){ ym.value=y+(mk?' '+mk:''); fire(ym); } }
+    el.addEventListener('input',run); el.addEventListener('vin-recheck',run); run(); }
+  vin('p'); vin('t');
+  var fl2=window.dsFill; window.dsFill=function(d){ fl2(d); ['f_pvin','f_tvin'].forEach(function(id){ var e=$(id); if(e) e.dispatchEvent(new Event('vin-recheck')); }); };
+
+  /* 6. term buttons */
+  function terms(moId,miId,list){ var mo=$(moId), mi=$(miId); if(!mo||!mi) return; var row=mo.closest('.frow'), box=document.createElement('div'); box.className='tchips';
+    list.forEach(function(t){ var b=document.createElement('button'); b.type='button'; b.textContent=t[0]+' mo / '+t[1].replace(',000','k'); b.addEventListener('click',function(){ mo.value=t[0]; fire(mo); mi.value=t[1]; fire(mi); }); box.appendChild(b); });
+    row.after(box); }
+  terms('f_vsamo','f_vsami',[['36','36,000'],['48','48,000'],['60','60,000'],['60','75,000'],['72','75,000'],['72','100,000'],['84','100,000'],['96','100,000'],['120','120,000']]);
+  terms('f_ppmmo','f_ppmmi',[['24','25,000'],['36','36,000'],['48','45,000'],['60','60,000']]);
+
+  /* 2. missing fields */
+  window.dsMissing=function(){ var m=[], v=function(id){ return (($(id)||{}).value||'').trim(); }, st=document.querySelector('input[name="struct"]:checked');
+    if(!v('f_deal')) m.push('Deal #'); if(!v('f_sales')) m.push('Salesperson'); if(!st) m.push('Deal structure'); if(!v('f_bname')) m.push('Buyer name');
+    if(!(st&&st.value==='CASH')&&!v('f_bank')) m.push('Bank'); if(!v('f_appr')) m.push('Approved by'); return m; };
+  var pdf=$('pdfBtn');
+  if(pdf){ var warn=document.createElement('div'); warn.className='mwarn'; warn.setAttribute('role','alert'); document.querySelector('.toolbar').append(warn); var armed=0;
+    document.addEventListener('click',function(e){ if(!e.target.closest||!e.target.closest('#pdfBtn')) return; var m=window.dsMissing(); if(!m.length||Date.now()-armed<8000){ warn.textContent=''; armed=0; return; }
+      e.stopPropagation(); e.preventDefault(); armed=Date.now(); warn.textContent='Still blank: '+m.join(', ')+'. Tap Save PDF again to save anyway.'; setTimeout(function(){ if(Date.now()-armed>=8000) warn.textContent=''; },8100); },true); }
+})();
+</script>
+<style>
+.recwrap{position:relative}
+.recpanel{position:absolute;right:0;top:calc(100% + 8px);width:min(340px,calc(100vw - 24px));background:#fff;color:#111;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.3);padding:8px;z-index:40}
+.recpanel[hidden]{display:none}
+.recpanel h3{margin:4px 6px 8px;font-size:12px;letter-spacing:.5px;text-transform:uppercase;color:#555}
+.recrow{display:flex;align-items:center;gap:6px;border-top:1px solid #eee}
+.recrow button.ld{flex:1;text-align:left;background:none;border:0;padding:10px 6px;cursor:pointer;font:700 13px 'Liberation Sans',Arial,sans-serif;color:#111}
+.recrow button.ld small{display:block;font-weight:400;color:#666;font-size:11.5px;margin-top:2px}
+.recrow button.ld:hover{background:#f3f5c7}
+.recrow button.x{border:0;background:none;font-size:15px;color:#888;cursor:pointer;min-width:36px;min-height:36px}
+.recempty{padding:10px 6px;font-size:13px;color:#666}
+</style>
+<script>
+(function(){
+  var KEY='dealcover.recent', clr=document.getElementById('clearBtn'); if(!clr||!window.dsRead) return;
+  var get=function(){ try{ return JSON.parse(localStorage.getItem(KEY)||'[]'); }catch(e){ return []; } }, put=function(l){ try{ localStorage.setItem(KEY,JSON.stringify(l.slice(0,10))); }catch(e){} };
+  function snap(){ var s=window.dsRead(), f=s.fields||{}; if(!(f.deal||'').trim()&&!(f.bname||'').trim()) return;
+    var id=(f.deal||'').trim()||('b:'+(f.bname||'').trim().toUpperCase()); var l=get().filter(function(x){ return x.id!==id; }); l.unshift({id:id,t:Date.now(),s:s}); put(l); paint(); }
+  var wrap=document.createElement('div'); wrap.className='recwrap'; var btn=document.createElement('button'); btn.type='button'; btn.className='btn ghost'; btn.textContent='Recent'; btn.setAttribute('aria-expanded','false');
+  var pan=document.createElement('div'); pan.className='recpanel'; pan.hidden=true; wrap.append(btn,pan); clr.before(wrap);
+  function paint(){ var l=get(); pan.innerHTML='<h3>Recent cover sheets</h3>'; if(!l.length){ var e=document.createElement('div'); e.className='recempty'; e.textContent='Sheets show up here after you save a PDF or clear the form.'; pan.append(e); return; }
+    l.forEach(function(x,i){ var f=x.s.fields||{}, r=document.createElement('div'); r.className='recrow'; var b=document.createElement('button'); b.type='button'; b.className='ld';
+      b.textContent=(f.deal?'#'+f.deal:'No deal #')+' · '+((f.bname||'').toUpperCase()||'No buyer'); var sm=document.createElement('small'); sm.textContent=[f.pym,f.pmodel].filter(Boolean).join(' ').toUpperCase()+(f.pym||f.pmodel?' · ':'')+new Date(x.t).toLocaleDateString(undefined,{month:'short',day:'numeric'}); b.append(sm);
+      b.addEventListener('click',function(){ load(x.s); });
+      var d=document.createElement('button'); d.type='button'; d.className='x'; d.textContent='✕'; d.setAttribute('aria-label','Remove'); d.addEventListener('click',function(){ var l2=get(); l2.splice(i,1); put(l2); paint(); });
+      r.append(b,d); pan.append(r); }); }
+  var quiet=false;
+  function load(s){ quiet=true; clr.click(); clr.click(); quiet=false;
+    var f=Object.assign({},s.fields,{struct:s.struct,vsa:s.vsa,ppm:s.ppm,addl:s.addl,redact:s.redact,checks:s.checks}); window.dsFill(f);
+    pan.hidden=true; btn.setAttribute('aria-expanded','false'); document.dispatchEvent(new Event('change')); }
+  btn.addEventListener('click',function(){ paint(); pan.hidden=!pan.hidden; btn.setAttribute('aria-expanded',String(!pan.hidden)); });
+  document.addEventListener('click',function(e){ if(!pan.hidden&&!wrap.contains(e.target)){ pan.hidden=true; btn.setAttribute('aria-expanded','false'); } });
+  document.addEventListener('click',function(e){ if(quiet) return; if(e.target.closest&&e.target.closest('#clearBtn')&&clr.dataset.arm) snap(); },true);
+  document.addEventListener('click',function(e){ if(e.target.closest&&e.target.closest('#pdfBtn')) setTimeout(function(){ if(!document.querySelector('.mwarn')||!document.querySelector('.mwarn').textContent) snap(); },0); });
 })();
 </script>
 </body>
