@@ -805,12 +805,12 @@
   if(!bar||!today||!inp) return;
   var me=document.createElement('button'); me.type='button'; me.className='btn sp'; me.id='loraBtn'; me.textContent=ME; me.title='Just '+ME+' on the deal';
   var grp=document.createElement('div'); grp.className='spgrp'; grp.innerHTML='<span>&amp;</span>';
-  MATES.concat(['OTHER']).forEach(function(n){ var b=document.createElement('button'); b.type='button'; b.className='btn sp'; b.dataset.n=n; b.textContent=n.toLowerCase().replace(/\b\w/g,function(c){ return c.toUpperCase(); })+(n==='RYAN HUGHES'?' 🇨🇦':''); b.title=n==='OTHER'?'Split with someone else':'Split with '+n; grp.appendChild(b); });
+  MATES.concat(['OTHER']).forEach(function(n){ var b=document.createElement('button'); b.type='button'; b.className='btn sp'; b.dataset.n=n; b.textContent=n.toLowerCase().replace(/\b\w/g,function(c){ return c.toUpperCase(); })+(n==='RYAN HUGHES'?' 🍁':''); b.title=n==='OTHER'?'Split with someone else':'Split with '+n; grp.appendChild(b); });
   var HEART='L❤️RA', base=ME; var hb=document.createElement('button'); hb.type='button'; hb.className='btn sp'; hb.id='loveBtn'; hb.textContent=HEART; hb.title='Just '+HEART+' on the deal';
   today.after(hb,me,grp);
   var other=false;
   function set(v){ inp.value=v; inp.dispatchEvent(new Event('input',{bubbles:true})); }
-  function paint(){ var v=inp.value.toUpperCase().replace(/\s+/g,' ').trim(), m=v.match(/^(LORA|L❤️?RA)\s*&\s*(.*)$/), mate=m?m[2].trim():''; if(/^L❤/.test(v)) base=HEART; else if(/^LORA/.test(v)) base=ME;
+  function paint(){ if(/RYAN HUGHES/i.test(inp.value)&&inp.value.indexOf('🍁')<0){ inp.value=inp.value.replace(/RYAN HUGHES/i,'RYAN HUGHES 🍁'); inp.dispatchEvent(new Event('input',{bubbles:true})); return; } var v=inp.value.toUpperCase().replace(/\s*🍁/g,'').replace(/\s+/g,' ').trim(), m=v.match(/^(LORA|L❤️?RA)\s*&\s*(.*)$/), mate=m?m[2].trim():''; if(/^L❤/.test(v)) base=HEART; else if(/^LORA/.test(v)) base=ME;
     me.setAttribute('aria-pressed',String(v===ME)); hb.setAttribute('aria-pressed',String(v===HEART||v==='L❤RA'));
     grp.querySelectorAll('button').forEach(function(b){ var n=b.dataset.n; b.setAttribute('aria-pressed',String(n==='OTHER'?(!!m&&(other||MATES.indexOf(mate)<0)):(!!m&&!other&&mate===n))); }); }
   me.addEventListener('click',function(){ other=false; base=ME; set(ME); paint(); });
