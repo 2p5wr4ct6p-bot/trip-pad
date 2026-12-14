@@ -824,14 +824,16 @@
 <style>
 .bchips{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}
 .bchips button{border:1px solid var(--ui-border);background:#fff;border-radius:5px;padding:7px 10px;font:700 12px 'Liberation Sans',Arial,sans-serif;cursor:pointer;min-height:34px}
+.bchips button[data-c]{color:var(--bc);border-color:color-mix(in srgb,var(--bc) 45%,#fff)}
 .bchips button[aria-pressed="true"]{background:var(--lime);border-color:#9bb400}
+.bchips button[data-c][aria-pressed="true"]{background:var(--bc);border-color:var(--bc);color:#fff}
 </style>
 <script>
 (function(){
   var inp=document.getElementById('f_bank'); if(!inp) return;
-  var L=[['TFS','TFS'],['Ally','ALLY'],['Chase','CHASE'],['BofA','BANK OF AMERICA'],['Wells Fargo','WELLS FARGO'],['Capital One','CAPITAL ONE'],['Santander','SANTANDER'],['Westlake','WESTLAKE'],['Exeter','EXETER'],['AmeriCredit','AMERICREDIT'],['GLS','GLS'],['First Help','FIRST HELP'],['Redwood Credit Union','REDWOOD CREDIT UNION'],['Other','']];
+  var L=[['TFS','TFS','#eb0a1e'],['Ally','ALLY','#7b2482'],['Chase','CHASE','#117aca'],['BofA','BANK OF AMERICA','#012169'],['Wells Fargo','WELLS FARGO','#d71e28'],['Capital One','CAPITAL ONE','#004977'],['Santander','SANTANDER','#ec0000'],['Westlake','WESTLAKE','#005daa'],['Exeter','EXETER','#00843d'],['AmeriCredit','AMERICREDIT','#0072ce'],['GLS','GLS','#e86f00'],['First Help','FIRST HELP','#2e7d32'],['Redwood Credit Union','REDWOOD CREDIT UNION','#006a4e'],['Other','']];
   var box=document.createElement('div'); box.className='bchips'; box.setAttribute('role','group'); box.setAttribute('aria-label','Bank');
-  L.forEach(function(x){ var b=document.createElement('button'); b.type='button'; b.textContent=x[0]; b.dataset.v=x[1]; if(!x[1]) b.dataset.other='1'; box.appendChild(b); });
+  L.forEach(function(x){ var b=document.createElement('button'); b.type='button'; b.textContent=x[0]; b.dataset.v=x[1]; if(x[2]){ b.dataset.c='1'; b.style.setProperty('--bc',x[2]); } if(!x[1]) b.dataset.other='1'; box.appendChild(b); });
   var row=inp.closest('.frow'); row.parentNode.insertBefore(box,row);
   var lab=inp.parentNode.querySelector('label'); if(lab) lab.textContent='Bank (or type one)';
   var other=false;
