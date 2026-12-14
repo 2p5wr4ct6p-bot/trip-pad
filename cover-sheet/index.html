@@ -1009,28 +1009,29 @@
   wrap.innerHTML='<label>Manager signature</label><div class="sgpad"><canvas aria-label="Signature pad"></canvas><span>SIGN WITH YOUR FINGER</span></div><div class="sgbtns"><button type="button" class="und">↶ Undo</button><button type="button" class="clr">✕ Clear</button><span class="hint" style="margin-left:auto">Prints on the signature line</span></div>';
   host.append(wrap);
   var padEl=wrap.querySelector('.sgpad'), cv=padEl.querySelector('canvas'), und=wrap.querySelector('.und'), clr=wrap.querySelector('.clr');
-  var INK='#101c55', OPT={penColor:INK,minWidth:1.5,maxWidth:3,velocityFilterWeight:0.75,throttle:10,minDistance:2,dotSize:2.2};
+  var INK='#101c55', OPT={penColor:INK,minWidth:1.8,maxWidth:3,velocityFilterWeight:0.88,throttle:16,minDistance:4,dotSize:2.4};
   var pad=new SignaturePad(cv,OPT);
   var inner=row.lastElementChild, ink=document.createElement('canvas'); ink.className='sigink'; ink.width=840; ink.height=180; ink.setAttribute('aria-hidden','true'); inner.style.position='relative'; inner.prepend(ink);
   var inkPad=new SignaturePad(ink,{penColor:INK}); inkPad.off();
   var at=document.createElement('div'); at.className='sigat'; inner.append(at);
   var G=[], W=1000, when=''; /* G: strokes of [x,y,t] with x,y in 0..1000 pad-width units, t ms from stroke start */
   function cssW(){ return cv.getBoundingClientRect().width||cv.offsetWidth||350; }
-  function toGroups(scale,ox,oy,ts,mn,mx){ return G.map(function(s){ var t0=Date.now(); return {penColor:INK,dotSize:(mn+mx)/2,minWidth:mn,maxWidth:mx,velocityFilterWeight:0.75,compositeOperation:'source-over',points:s.map(function(p){ return {x:ox+p[0]*scale,y:oy+p[1]*scale,time:t0+p[2]*ts,pressure:0.5}; })}; }); }
+  function toGroups(scale,ox,oy,ts,mn,mx){ return G.map(function(s){ var t0=Date.now(); return {penColor:INK,dotSize:(mn+mx)/2,minWidth:mn,maxWidth:mx,velocityFilterWeight:0.88,compositeOperation:'source-over',points:s.map(function(p){ return {x:ox+p[0]*scale,y:oy+p[1]*scale,time:t0+p[2]*ts,pressure:0.5}; })}; }); }
   function sizePad(){ var r=window.devicePixelRatio||1, w=cssW(), h=cv.getBoundingClientRect().height||130; if(!w) return; cv.width=Math.round(w*r); cv.height=Math.round(h*r); cv.getContext('2d').setTransform(r,0,0,r,0,0); }
   function drawPad(){ var s=cssW()/W; pad.fromData(toGroups(s,0,0,1,OPT.minWidth,OPT.maxWidth)); }
   function drawInk(){ var c=ink.getContext('2d'); c.setTransform(1,0,0,1,0,0); c.clearRect(0,0,ink.width,ink.height); if(!G.length) return;
     var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; G.forEach(function(s){ s.forEach(function(p){ x0=Math.min(x0,p[0]); y0=Math.min(y0,p[1]); x1=Math.max(x1,p[0]); y1=Math.max(y1,p[1]); }); });
     var CW=280, CH=60, k=ink.width/CW; c.setTransform(k,0,0,k,0,0);
     var w=Math.max(1,x1-x0), h=Math.max(1,y1-y0), m=4, s=Math.min((CW-2*m)/w,(CH-2*m)/h,0.62), ox=m-x0*s, oy=CH-m-h*s-y0*s, padS=cssW()/W;
-    inkPad.fromData(toGroups(s,ox,oy,s/padS,1.05,2.2),{clear:false}); }
+    inkPad.fromData(toGroups(s,ox,oy,s/padS,1.3,2.2),{clear:false}); }
   function enc(){ return 'v2:'+G.map(function(s){ return s.map(function(p){ return p[0]+','+p[1]+','+p[2]; }).join(' '); }).join('|'); }
   function dec(t){ t=String(t||''); if(!t) return []; var v2=t.indexOf('v2:')===0; if(v2) t=t.slice(3);
     return t.split('|').map(function(s){ var i=0; return s.split(' ').map(function(p){ var a=p.split(','); return [+a[0],+a[1]*(v2?1:1000/1000),v2?+a[2]:(i++)*16]; }).filter(function(p){ return !isNaN(p[0])&&!isNaN(p[1]); }); }).filter(function(s){ return s.length; }); }
   function fmt(t){ var d=new Date(t); return 'SIGNED '+(d.getMonth()+1)+'/'+d.getDate()+'/'+d.getFullYear()+' '+d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}).toUpperCase(); }
   function paint(redrawPad){ padEl.classList.toggle('has',!!G.length); und.disabled=clr.disabled=!G.length; row.classList.toggle('signed',!!G.length); at.textContent=G.length&&when?fmt(+when):''; if(redrawPad) drawPad(); drawInk(); }
   function readPad(){ var s=W/cssW(); G=pad.toData().map(function(g){ var t0=g.points.length?g.points[0].time:0; return g.points.map(function(p){ return [Math.round(p.x*s),Math.round(p.y*s),Math.round(p.time-t0)]; }); }).filter(function(s){ return s.length; }); }
-  pad.addEventListener('endStroke',function(){ readPad(); when=String(Date.now()); paint(false); document.dispatchEvent(new Event('change')); });
+  function smooth(s){ if(s.length<4) return s; var o=[s[0]]; for(var k=0;k<2;k++){ o=[s[0]]; for(var i=1;i<s.length-1;i++){ var a=s[i-1],b=s[i],c=s[i+1]; o.push([Math.round((a[0]+2*b[0]+c[0])/4),Math.round((a[1]+2*b[1]+c[1])/4),b[2]]); } o.push(s[s.length-1]); s=o; } return o; }
+  pad.addEventListener('endStroke',function(){ readPad(); if(G.length) G[G.length-1]=smooth(G[G.length-1]); when=String(Date.now()); paint(true); document.dispatchEvent(new Event('change')); });
   und.addEventListener('click',function(){ G.pop(); when=G.length?String(Date.now()):''; paint(true); document.dispatchEvent(new Event('change')); });
   clr.addEventListener('click',function(){ G=[]; when=''; pad.clear(); paint(false); document.dispatchEvent(new Event('change')); });
   var rz; window.addEventListener('resize',function(){ clearTimeout(rz); rz=setTimeout(function(){ sizePad(); drawPad(); },120); });
@@ -1271,6 +1272,25 @@
       tbtn.addEventListener('click',function(){ paintT(); list.hidden=!list.hidden; }); } }
 
   restore();
+})();
+</script>
+<style>
+.bph{border:2px dashed #c9cdd2;border-radius:6px;color:#9aa0a6;font:700 10px 'Liberation Sans',Arial,sans-serif;letter-spacing:.4px;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px;line-height:1.3}
+.bph[hidden]{display:none}
+.bph.bc{height:74px;flex:1;min-width:200px}
+.qrrow #barcode:empty{display:none}
+.qrrow .bctext{white-space:nowrap;letter-spacing:4px}
+.bph.qr{width:92px;height:92px;flex:none}
+@media print{.bph{display:none!important}}
+</style>
+<script>
+(function(){
+  var bc=document.getElementById('barcode'), qb=document.querySelector('.qrbox'); if(!bc) return;
+  function ph(cls,txt,after){ var d=document.createElement('div'); d.className='bph '+cls; d.setAttribute('data-html2canvas-ignore','true'); d.setAttribute('aria-hidden','true'); d.textContent=txt; after.after(d); return d; }
+  var pb=ph('bc','BARCODE · fills in from Deal #',bc), pq=qb?ph('qr','QR · fills in from VIN',qb):null;
+  function sync(){ pb.hidden=!!bc.querySelector('svg'); if(pq){ var off=!!document.querySelector('.qseg button[data-m="off"][aria-pressed="true"]'), stock=!!document.querySelector('.qseg button[data-m="stock"][aria-pressed="true"]'); pq.textContent=stock?'QR · fills in from Stock #':'QR · fills in from VIN'; pq.hidden=off||!!qb.querySelector('svg'); } }
+  new MutationObserver(sync).observe(bc,{childList:true}); if(qb) new MutationObserver(sync).observe(qb,{childList:true});
+  document.addEventListener('click',function(){ setTimeout(sync,0); }); sync();
 })();
 </script>
 </body>
