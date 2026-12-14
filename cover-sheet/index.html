@@ -980,5 +980,57 @@
   document.addEventListener('click',function(e){ if(e.target.closest&&e.target.closest('#pdfBtn')) setTimeout(function(){ if(!document.querySelector('.mwarn')||!document.querySelector('.mwarn').textContent) snap(); },0); });
 })();
 </script>
+<style>
+.sgpad{position:relative;border:2px dashed #b9c0c7;border-radius:8px;background:#fff;touch-action:none}
+.sgpad canvas{display:block;width:100%;height:110px;cursor:crosshair;touch-action:none}
+.sgpad span{position:absolute;left:10px;bottom:6px;font-size:10px;color:#999;font-weight:700;pointer-events:none}
+.sgpad.has span{display:none}
+.sgbtns{display:flex;gap:6px;margin-top:6px;align-items:center}
+.sgbtns button{border:1px solid var(--ui-border);background:#fff;border-radius:5px;padding:7px 12px;font:700 12px 'Liberation Sans',Arial,sans-serif;cursor:pointer;min-height:34px}
+.sgbtns .clr{color:#c0262d;border-color:#e8b4b6}
+.sgbtns button:disabled{opacity:.4;cursor:default}
+.sigrow.signed{margin-top:54px}
+.sigink{position:absolute;left:4px;top:-54px;width:270px;height:52px;pointer-events:none}
+.sigat{font-size:8px;font-weight:700;color:#777;margin-top:2px;letter-spacing:.4px}
+</style>
+<script>
+(function(){
+  var row=document.querySelector('.sigrow'), apSeg=document.getElementById('apprSeg'); if(!row||!apSeg||!window.dsRead) return;
+  var host=apSeg.closest('.fbody'), wrap=document.createElement('div'); wrap.className='field'; wrap.style.marginTop='12px';
+  wrap.innerHTML='<label>Manager signature</label><div class="sgpad"><canvas aria-label="Signature pad"></canvas><span>SIGN WITH YOUR FINGER</span></div><div class="sgbtns"><button type="button" class="und">↶ Undo</button><button type="button" class="clr">✕ Clear</button><span class="hint" style="margin-left:auto">Prints on the signature line</span></div>';
+  host.append(wrap);
+  var pad=wrap.querySelector('.sgpad'), cv=pad.querySelector('canvas'), und=wrap.querySelector('.und'), clr=wrap.querySelector('.clr');
+  var inner=row.lastElementChild, ink=document.createElement('canvas'); ink.className='sigink'; ink.width=810; ink.height=156; ink.setAttribute('aria-hidden','true'); inner.style.position='relative'; inner.prepend(ink);
+  var at=document.createElement('div'); at.className='sigat'; inner.append(at);
+  var S=[], when='', cur=null, H=318; /* points in 0..1000 by 0..H */
+  function enc(){ return S.map(function(s){ return s.map(function(p){ return p[0]+','+p[1]; }).join(' '); }).join('|'); }
+  function dec(t){ return !t?[]:String(t).split('|').map(function(s){ return s.split(' ').map(function(p){ var a=p.split(','); return [+a[0],+a[1]]; }).filter(function(p){ return !isNaN(p[0])&&!isNaN(p[1]); }); }).filter(function(s){ return s.length; }); }
+  function stroke(ctx,pts,sx,sy,ox,oy,lw){ ctx.lineWidth=lw; ctx.lineCap='round'; ctx.lineJoin='round'; ctx.strokeStyle='#1b2a6b'; ctx.beginPath();
+    if(pts.length===1){ ctx.arc(ox+pts[0][0]*sx,oy+pts[0][1]*sy,lw/2,0,7); ctx.fillStyle='#1b2a6b'; ctx.fill(); return; }
+    ctx.moveTo(ox+pts[0][0]*sx,oy+pts[0][1]*sy); for(var i=1;i<pts.length-1;i++){ var xc=(pts[i][0]+pts[i+1][0])/2, yc=(pts[i][1]+pts[i+1][1])/2; ctx.quadraticCurveTo(ox+pts[i][0]*sx,oy+pts[i][1]*sy,ox+xc*sx,oy+yc*sy); }
+    var l=pts[pts.length-1]; ctx.lineTo(ox+l[0]*sx,oy+l[1]*sy); ctx.stroke(); }
+  function sizePad(){ var r=cv.getBoundingClientRect(), d=window.devicePixelRatio||1; if(!r.width) return; cv.width=Math.round(r.width*d); cv.height=Math.round(r.height*d); }
+  function drawPad(){ var c=cv.getContext('2d'); c.clearRect(0,0,cv.width,cv.height); var s=Math.min(cv.width/1000,cv.height/H), ox=(cv.width-1000*s)/2, oy=(cv.height-H*s)/2; S.forEach(function(p){ stroke(c,p,s,s,ox,oy,Math.max(2,3*(window.devicePixelRatio||1))); }); }
+  function drawInk(){ var c=ink.getContext('2d'); c.clearRect(0,0,ink.width,ink.height); if(!S.length) return;
+    var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; S.forEach(function(s){ s.forEach(function(p){ x0=Math.min(x0,p[0]); y0=Math.min(y0,p[1]); x1=Math.max(x1,p[0]); y1=Math.max(y1,p[1]); }); });
+    var w=Math.max(1,x1-x0), h=Math.max(1,y1-y0), pad2=10, s=Math.min((ink.width-2*pad2)/w,(ink.height-2*pad2)/h, ink.height/ (H*0.55));
+    var oy=ink.height-pad2-h*s; S.forEach(function(p){ stroke(c,p,s,s,pad2-x0*s,oy-y0*s,4.2); }); }
+  function fmt(t){ var d=new Date(t); return 'SIGNED '+(d.getMonth()+1)+'/'+d.getDate()+'/'+d.getFullYear()+' '+d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}).toUpperCase(); }
+  function paint(){ pad.classList.toggle('has',!!S.length); und.disabled=clr.disabled=!S.length; row.classList.toggle('signed',!!S.length); at.textContent=S.length&&when?fmt(+when):''; drawPad(); drawInk(); }
+  function changed(){ when=S.length?String(Date.now()):''; paint(); document.dispatchEvent(new Event('change')); }
+  function pt(e){ var r=cv.getBoundingClientRect(), s=Math.min(r.width/1000,r.height/H), ox=(r.width-1000*s)/2, oy=(r.height-H*s)/2; return [Math.round((e.clientX-r.left-ox)/s), Math.round((e.clientY-r.top-oy)/s)]; }
+  cv.addEventListener('pointerdown',function(e){ e.preventDefault(); sizePad(); cur=[pt(e)]; S.push(cur); try{ cv.setPointerCapture(e.pointerId); }catch(_){} drawPad(); });
+  cv.addEventListener('pointermove',function(e){ if(!cur) return; var p=pt(e), l=cur[cur.length-1]; if(Math.abs(p[0]-l[0])+Math.abs(p[1]-l[1])<4) return; cur.push(p); drawPad(); });
+  function end(){ if(!cur) return; cur=null; changed(); }
+  cv.addEventListener('pointerup',end); cv.addEventListener('pointercancel',end);
+  und.addEventListener('click',function(){ S.pop(); changed(); }); clr.addEventListener('click',function(){ S=[]; changed(); });
+  window.addEventListener('resize',function(){ sizePad(); drawPad(); });
+  var cb=document.getElementById('clearBtn'); if(cb) cb.addEventListener('click',function(){ setTimeout(function(){ if(!(document.getElementById('f_deal')||{}).value){ S=[]; when=''; paint(); } },0); });
+  var rd=window.dsRead; window.dsRead=function(){ var x=rd(); x.fields=x.fields||{}; x.fields.sig=enc(); x.fields.sigat=when; return x; };
+  var fl=window.dsFill; window.dsFill=function(d){ fl(d); if(d&&'sig' in d){ S=dec(d.sig); when=d.sigat||''; paint(); } };
+  (function(){ var d=window.__dsData; if(!d){ try{ var s=JSON.parse(localStorage.getItem('dealcover.draft')||'null'); d=s&&s.fields; }catch(e){} } if(d&&d.sig){ S=dec(d.sig); when=d.sigat||''; } })();
+  requestAnimationFrame(function(){ sizePad(); paint(); });
+})();
+</script>
 </body>
 </html>
