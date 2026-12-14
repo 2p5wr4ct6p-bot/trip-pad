@@ -882,13 +882,16 @@
   /* 1. checklist by deal type */
   var CU=/credit union|\bcu\b|redwood|patelco|golden 1|travis|alliant|navy federal|penfed|safe credit|star one|first tech|mission fed|keypoint|bay fed|stanford fed|sf fire/i;
   function setRed(key,on){ var c=document.querySelector('.citem[data-key="'+key+'"]'), l=c&&c.querySelector('.lab'); if(!l) return; l.classList.toggle('redact',on); l.setAttribute('aria-pressed',String(on)); }
-  function applyType(){ if(busy) return; var st=document.querySelector('input[name="struct"]:checked'), cash=!!st&&st.value==='CASH', bank=($('f_bank')||{}).value||'';
-    ['APPROVAL','MLA FORM','CREDIT APP','CREDIT BUREAU'].forEach(function(k){ setRed('saleChecklist:'+k,cash); });
+  function isCash(){ var st=document.querySelector('input[name="struct"]:checked'); return !!st&&st.value==='CASH'; }
+  function ccLabel(){ var c=document.querySelector('.citem[data-key="saleChecklist:CREDIT APP"] .lab'); if(c) c.textContent=isCash()?'DECLINED CREDIT APP':'CREDIT APP'; }
+  function applyType(){ ccLabel(); if(busy) return; var cash=isCash(), bank=($('f_bank')||{}).value||'';
+    ['APPROVAL','MLA FORM','CREDIT BUREAU'].forEach(function(k){ setRed('saleChecklist:'+k,cash); }); if(cash) setRed('saleChecklist:CREDIT APP',false);
     var hide=!!bank.trim()&&!CU.test(bank); ['CU REFERENCES','CU MEMBERSHIP FORM'].forEach(function(k){ setRed('saleChecklist:'+k,hide); }); }
   document.querySelectorAll('input[name="struct"]').forEach(function(r){ r.addEventListener('change',applyType); });
   document.querySelectorAll('#structSeg label').forEach(function(l){ l.addEventListener('click',function(e){ if(e.target&&e.target.tagName==='INPUT') return; var r=l.querySelector('input'); if(!r||!r.checked) return; e.preventDefault(); r.checked=false; document.querySelectorAll('.box[data-s]').forEach(function(b){ b.classList.remove('on'); }); applyType(); l.parentNode.dispatchEvent(new Event('change',{bubbles:true})); }); });
   document.querySelectorAll('.box[data-s]').forEach(function(b){ b.addEventListener('click',applyType); });
   if($('f_bank')) $('f_bank').addEventListener('input',function(){ if(!busy) applyType(); });
+  var flc=window.dsFill; window.dsFill=function(d){ flc(d); ccLabel(); }; document.getElementById('clearBtn')&&document.getElementById('clearBtn').addEventListener('click',function(){ setTimeout(ccLabel,0); }); ccLabel();
 
   /* 4. numbers */
   function clean(el,re){ var v=el.value, c=v.replace(re,''); if(c===v) return; var p=el.selectionStart, k=v.slice(0,p).replace(re,'').length; el.value=c; try{ el.setSelectionRange(k,k); }catch(e){} }
