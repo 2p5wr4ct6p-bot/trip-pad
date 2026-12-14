@@ -1419,9 +1419,10 @@ body.locked .form-panel{opacity:.55}
   var pdf=$('pdfBtn'); if(pdf) pdf.addEventListener('click',function(){ if(!locked) setTimeout(function(){ if(!document.querySelector('.mwarn')||!document.querySelector('.mwarn').textContent){ lk.animate&&lk.animate([{boxShadow:'0 0 0 0 #c6e500'},{boxShadow:'0 0 0 6px #c6e500'},{boxShadow:'0 0 0 0 #c6e500'}],{duration:900,iterations:2}); } },1500); });
 
   /* keyboard shortcuts (computer) */
-  if(pdf){ var k=document.createElement('span'); k.className='kbd'; k.textContent='Ctrl+P PDF · Alt+N New · Alt+H History · Alt+L Lock'; var sp=bar.querySelector('.spacer'); if(sp) sp.after(k); }
+  if(pdf){ var k=document.createElement('span'); k.className='kbd'; k.textContent=(window.claude?'Ctrl+P PDF':'Ctrl+P Print')+' · Alt+N New · Alt+H History · Alt+L Lock';
+    if(!window.claude){ var pb=document.createElement('button'); pb.type='button'; pb.className='btn ghost'; pb.id='printBtn2'; pb.textContent='🖨️ Print'; pb.title='Print the cover sheet (Ctrl+P)'; pdf.before(pb); pb.addEventListener('click',function(){ try{ window.print(); }catch(_){} }); KEEP.push('printBtn2'); } var sp=bar.querySelector('.spacer'); if(sp) sp.after(k); }
   document.addEventListener('keydown',function(e){ var key=(e.key||'').toLowerCase();
-    if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&key==='p'&&pdf){ e.preventDefault(); pdf.click(); return; }
+    if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&key==='p'&&pdf&&window.claude){ e.preventDefault(); pdf.click(); return; }
     if(e.altKey&&!e.ctrlKey&&!e.metaKey){ if(key==='n'&&clr){ e.preventDefault(); clr.click(); clr.click(); setTimeout(function(){ var dd=$('f_deal'); if(dd&&!locked) dd.focus(); },50); }
       else if(key==='h'&&window.dcHistory){ e.preventDefault(); window.dcHistory(); }
       else if(key==='l'){ e.preventDefault(); setLock(!locked); } } });
