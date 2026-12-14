@@ -805,7 +805,7 @@
   if(!bar||!today||!inp) return;
   var me=document.createElement('button'); me.type='button'; me.className='btn sp'; me.id='loraBtn'; me.textContent=ME; me.title='Just '+ME+' on the deal';
   var grp=document.createElement('div'); grp.className='spgrp'; grp.innerHTML='<span>&amp;</span>';
-  MATES.concat(['OTHER']).forEach(function(n){ var b=document.createElement('button'); b.type='button'; b.className='btn sp'; b.dataset.n=n; b.textContent=n.toLowerCase().replace(/\b\w/g,function(c){ return c.toUpperCase(); }); b.title=n==='OTHER'?'Split with someone else':'Split with '+n; grp.appendChild(b); });
+  MATES.concat(['OTHER']).forEach(function(n){ var b=document.createElement('button'); b.type='button'; b.className='btn sp'; b.dataset.n=n; b.textContent=n.toLowerCase().replace(/\b\w/g,function(c){ return c.toUpperCase(); })+(n==='RYAN HUGHES'?' 🇨🇦':''); b.title=n==='OTHER'?'Split with someone else':'Split with '+n; grp.appendChild(b); });
   var HEART='L❤️RA', base=ME; var hb=document.createElement('button'); hb.type='button'; hb.className='btn sp'; hb.id='loveBtn'; hb.textContent=HEART; hb.title='Just '+HEART+' on the deal';
   today.after(hb,me,grp);
   var other=false;
