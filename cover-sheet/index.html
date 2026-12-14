@@ -781,7 +781,7 @@
       var pdf=new window.jspdf.jsPDF({unit:'pt',format:'letter',orientation:'portrait'}), PW=612, PH=792, M=18;
       var r=Math.min((PW-2*M)/cv.width,(PH-2*M)/cv.height), iw=cv.width*r, ih=cv.height*r;
       pdf.addImage(cv.toDataURL('image/jpeg',0.93),'JPEG',(PW-iw)/2,M,iw,ih);
-      var blob=pdf.output('blob'), deal=(document.getElementById('f_deal').value||'').replace(/[^0-9A-Za-z-]/g,''), name='deal-cover-sheet'+(deal?'-'+deal:'')+'.pdf';
+      var blob=pdf.output('blob'), deal=(document.getElementById('f_deal').value||'').replace(/[^0-9A-Za-z-]/g,''), name=window.dcPdfName?window.dcPdfName():'deal-cover-sheet.pdf';
       if(!dl){ try{ dl=window.claude?await window.claude.use('downloads'):null; }catch(e){ dl=null; } }
       if(dl){ try{ await dl.save({filename:name,data:blob}); say('PDF saved.'); }catch(e){ say(e&&e.code==='declined'?'Save cancelled.':'Couldn’t save the PDF.'); } }
       else { var url=URL.createObjectURL(blob), a=document.createElement('a'); a.href=url; a.download=name; a.target='_blank'; document.body.append(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(url); },60000); say('PDF ready.'); }
@@ -806,17 +806,19 @@
   var me=document.createElement('button'); me.type='button'; me.className='btn sp'; me.id='loraBtn'; me.textContent=ME; me.title='Just '+ME+' on the deal';
   var grp=document.createElement('div'); grp.className='spgrp'; grp.innerHTML='<span>&amp;</span>';
   MATES.concat(['OTHER']).forEach(function(n){ var b=document.createElement('button'); b.type='button'; b.className='btn sp'; b.dataset.n=n; b.textContent=n.charAt(0)+n.slice(1).toLowerCase(); b.title=n==='OTHER'?'Split with someone else':'Split with '+n; grp.appendChild(b); });
-  today.after(me,grp);
+  var HEART='L❤️RA', base=ME; var hb=document.createElement('button'); hb.type='button'; hb.className='btn sp'; hb.id='loveBtn'; hb.textContent=HEART; hb.title='Just '+HEART+' on the deal';
+  today.after(hb,me,grp);
   var other=false;
   function set(v){ inp.value=v; inp.dispatchEvent(new Event('input',{bubbles:true})); }
-  function paint(){ var v=inp.value.toUpperCase().replace(/\s+/g,' ').trim(), m=v.match(/^LORA\s*&\s*(.*)$/), mate=m?m[1].trim():'';
-    me.setAttribute('aria-pressed',String(v===ME));
+  function paint(){ var v=inp.value.toUpperCase().replace(/\s+/g,' ').trim(), m=v.match(/^(LORA|L❤️?RA)\s*&\s*(.*)$/), mate=m?m[2].trim():''; if(/^L❤/.test(v)) base=HEART; else if(/^LORA/.test(v)) base=ME;
+    me.setAttribute('aria-pressed',String(v===ME)); hb.setAttribute('aria-pressed',String(v===HEART||v==='L❤RA'));
     grp.querySelectorAll('button').forEach(function(b){ var n=b.dataset.n; b.setAttribute('aria-pressed',String(n==='OTHER'?(!!m&&(other||MATES.indexOf(mate)<0)):(!!m&&!other&&mate===n))); }); }
-  me.addEventListener('click',function(){ other=false; set(ME); paint(); });
+  me.addEventListener('click',function(){ other=false; base=ME; set(ME); paint(); });
+  hb.addEventListener('click',function(){ other=false; base=HEART; set(HEART); paint(); });
   grp.addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; var n=b.dataset.n, on=b.getAttribute('aria-pressed')==='true';
-    if(on){ other=false; set(ME); paint(); return; }
-    if(n==='OTHER'){ other=true; set(ME+' & '); paint(); inp.focus(); try{ inp.setSelectionRange(inp.value.length,inp.value.length); }catch(_){} return; }
-    other=false; set(ME+' & '+n); paint(); });
+    if(on){ other=false; set(base); paint(); return; }
+    if(n==='OTHER'){ other=true; set(base+' & '); paint(); inp.focus(); try{ inp.setSelectionRange(inp.value.length,inp.value.length); }catch(_){} return; }
+    other=false; set(base+' & '+n); paint(); });
   inp.addEventListener('input',function(){ if(!/&/.test(inp.value)) other=false; paint(); });
   paint();
 })();
@@ -940,7 +942,7 @@
     if(!(st&&st.value==='CASH')&&!v('f_bank')) m.push('Bank'); if(!v('f_appr')) m.push('Approved by'); return m; };
   var pdf=$('pdfBtn');
   if(pdf){ var warn=document.createElement('div'); warn.className='mwarn'; warn.setAttribute('role','alert'); document.querySelector('.toolbar').append(warn); var armed=0;
-    document.addEventListener('click',function(e){ if(!e.target.closest||!e.target.closest('#pdfBtn')) return; var m=window.dsMissing(); if(!m.length||Date.now()-armed<8000){ warn.textContent=''; armed=0; return; }
+    document.addEventListener('click',function(e){ if(!e.target.closest||!e.target.closest('#pdfBtn,#shareBtn')) return; var m=window.dsMissing(); if(!m.length||Date.now()-armed<8000){ warn.textContent=''; armed=0; return; }
       e.stopPropagation(); e.preventDefault(); armed=Date.now(); warn.textContent='Still blank: '+m.join(', ')+'. Tap Save PDF again to save anyway.'; setTimeout(function(){ if(Date.now()-armed>=8000) warn.textContent=''; },8100); },true); }
 })();
 </script>
@@ -1030,6 +1032,110 @@
   var fl=window.dsFill; window.dsFill=function(d){ fl(d); if(d&&'sig' in d){ S=dec(d.sig); when=d.sigat||''; paint(); } };
   (function(){ var d=window.__dsData; if(!d){ try{ var s=JSON.parse(localStorage.getItem('dealcover.draft')||'null'); d=s&&s.fields; }catch(e){} } if(d&&d.sig){ S=dec(d.sig); when=d.sigat||''; } })();
   requestAnimationFrame(function(){ sizePad(); paint(); });
+})();
+</script>
+<style>
+.qs{display:flex;flex-wrap:wrap;gap:6px}
+.qs button{border:1px solid var(--ui-border);background:#fff;border-radius:5px;padding:7px 10px;font:700 12px 'Liberation Sans',Arial,sans-serif;cursor:pointer;min-height:36px;display:inline-flex;align-items:center;gap:6px}
+.qs button:active{background:var(--lime)}
+.qs button .x{font-size:11px;color:#999;padding:0 2px}
+.qs .add{border-style:dashed;color:#555}
+.qsave{display:flex;gap:6px;margin-top:8px}
+.qsave[hidden]{display:none}
+.qsave input{flex:1;padding:7px 8px;border:1px solid var(--ui-border);border-radius:5px;font-size:16px}
+.qsave button{border:0;border-radius:5px;padding:7px 12px;font-weight:700;background:var(--lime);cursor:pointer}
+.prog{position:absolute;right:10px;top:5px;font-style:italic;color:#fff;letter-spacing:.4px}
+.prog.done{color:var(--lime)}
+.panel.nocob .val{color:#9a9a9a!important;font-style:italic}
+.fgroup .dim{opacity:.4}
+.licbtn{border:1px solid var(--ui-border);background:#fff;border-radius:5px;padding:6px 10px;font:700 12px 'Liberation Sans',Arial,sans-serif;cursor:pointer;min-height:34px;margin-top:6px}
+.licnote{font-size:11px;color:#555;margin:4px 0 0;font-weight:700}
+.licnote:empty{display:none}
+.licframe{position:fixed;inset:0;z-index:80;background:#000;display:flex;flex-direction:column}
+.licframe iframe{flex:1;border:0;width:100%}
+.licframe button{border:0;background:#111;color:#fff;font:700 16px 'Liberation Sans',Arial,sans-serif;padding:16px;min-height:52px}
+</style>
+<script>
+(function(){
+  var $=function(id){ return document.getElementById(id); };
+  function fire(el,t){ el.dispatchEvent(new Event(t||'input',{bubbles:true})); }
+  var init=window.__dsData; if(!init){ try{ var s0=JSON.parse(localStorage.getItem('dealcover.draft')||'null'); init=s0&&s0.fields; }catch(e){} }
+  var panel=document.querySelector('.form-panel');
+
+  /* 1. presets */
+  var PK='dealcover.presets', BUILT=[{n:'Outside CU (cash)',st:'CASH',bank:'REDWOOD CREDIT UNION',lien:'1',nt:'1'},{n:'Cash deal',st:'CASH',bank:'',lien:'0'},{n:'TFS finance',st:'FINANCE',bank:'TFS',lien:'0'}];
+  var getP=function(){ try{ return JSON.parse(localStorage.getItem(PK)||'[]'); }catch(e){ return []; } }, putP=function(l){ try{ localStorage.setItem(PK,JSON.stringify(l)); }catch(e){} };
+  function setStruct(v){ document.querySelectorAll('input[name="struct"]').forEach(function(r){ if(r.value===v&&!r.checked){ r.checked=true; fire(r,'change'); } }); }
+  function setChk(id,on){ var el=$(id); if(el&&el.checked!==on){ el.checked=on; fire(el,'change'); } }
+  function setVal(id,v){ var el=$(id); if(el&&v!=null){ el.value=v; fire(el); } }
+  function applyP(p){ if(p.st) setStruct(p.st); if('bank' in p) setVal('f_bank',p.bank); if(p.lienName) setVal('f_lien',p.lienName); if(p.lien) setChk('f_lienon',p.lien==='1'); if(p.nt) setChk('f_notrade',p.nt==='1');
+    ['vsamo','vsami','ppmmo','ppmmi'].forEach(function(k){ if(p[k]!=null) setVal('f_'+k,p[k]); }); document.dispatchEvent(new Event('change')); }
+  function current(n){ var st=document.querySelector('input[name="struct"]:checked'), p={n:n,st:st?st.value:'',bank:($('f_bank')||{}).value||'',lien:($('f_lienon')||{}).checked?'1':'0',lienName:($('f_lien')||{}).value||'',nt:($('f_notrade')||{}).checked?'1':'0'};
+    ['vsamo','vsami','ppmmo','ppmmi'].forEach(function(k){ var e=$('f_'+k); if(e&&e.value) p[k]=e.value; }); return p; }
+  var g=document.createElement('div'); g.className='fgroup'; g.innerHTML='<h2>Quick start</h2><div class="fbody"><div class="qs"></div><div class="qsave" hidden><input type="text" placeholder="Name this preset" maxlength="30"><button type="button">Save</button></div><p class="hint">Tap a preset to fill the deal type, bank and stamps. Your current form stays otherwise.</p></div>';
+  if(panel) panel.prepend(g);
+  var qs=g.querySelector('.qs'), qsave=g.querySelector('.qsave'), qin=qsave.querySelector('input');
+  function paintP(){ qs.innerHTML=''; BUILT.concat(getP()).forEach(function(p,i){ var b=document.createElement('button'); b.type='button'; b.textContent=p.n; b.addEventListener('click',function(e){ if(e.target.classList.contains('x')) return; applyP(p); });
+      if(i>=BUILT.length){ var x=document.createElement('span'); x.className='x'; x.textContent='✕'; x.setAttribute('role','button'); x.setAttribute('aria-label','Delete preset '+p.n); x.addEventListener('click',function(){ var l=getP(); l.splice(i-BUILT.length,1); putP(l); paintP(); }); b.append(x); }
+      qs.append(b); });
+    var a=document.createElement('button'); a.type='button'; a.className='add'; a.textContent='+ Save current as preset'; a.addEventListener('click',function(){ qsave.hidden=!qsave.hidden; if(!qsave.hidden) qin.focus(); }); qs.append(a); }
+  function saveP(){ var n=qin.value.trim(); if(!n) return; var l=getP().filter(function(p){ return p.n.toLowerCase()!==n.toLowerCase(); }); l.push(current(n)); putP(l); qin.value=''; qsave.hidden=true; paintP(); }
+  qsave.querySelector('button').addEventListener('click',saveP); qin.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); saveP(); } });
+  paintP();
+
+  /* 3. checklist progress */
+  var sc=$('saleChecklist'), sbar=sc&&sc.previousElementSibling;
+  if(sbar){ var pr=document.createElement('span'); pr.className='prog'; sbar.append(pr);
+    var prog=function(){ var tot=0,done=0; sc.querySelectorAll('.citem').forEach(function(c){ var l=c.querySelector('.lab'); if(l&&l.classList.contains('redact')) return; tot++; if(c.querySelector('.box.on')) done++; }); pr.textContent=done===tot&&tot?'✓ ALL '+tot+' DONE':done+' / '+tot+' DONE'; pr.classList.toggle('done',done===tot&&tot>0); };
+    new MutationObserver(prog).observe(sc,{subtree:true,attributes:true,attributeFilter:['class']}); prog(); }
+
+  /* 5. no co-buyer */
+  var cn=$('f_cname'), cp=$('f_cphone'), crow=document.querySelector('[data-v="cname"]'); crow=crow&&crow.closest('.panel');
+  if(cn&&crow){ var fr=cn.closest('.frow'), lab=document.createElement('label'); lab.className='chk'; lab.style.margin='0 0 10px'; lab.innerHTML='<input type="checkbox" id="f_nocob">No co-buyer'; fr.before(lab);
+    var nc=$('f_nocob'), sv=function(k,t){ document.querySelectorAll('[data-v="'+k+'"]').forEach(function(e){ e.textContent=t; }); };
+    var syncC=function(){ var on=nc.checked; crow.classList.toggle('nocob',on); fr.classList.toggle('dim',on); cn.disabled=cp.disabled=on;
+      if(on){ sv('cname','NO CO-BUYER'); sv('cphone','—'); } else { fire(cn); fire(cp); } };
+    nc.addEventListener('change',function(){ if(nc.checked){ cn.value=''; cp.value=''; } syncC(); });
+    var cb=$('clearBtn'); if(cb) cb.addEventListener('click',function(){ setTimeout(function(){ if(!($('f_deal')||{}).value){ nc.checked=false; syncC(); } },0); });
+    var rd=window.dsRead; window.dsRead=function(){ var x=rd(); x.fields=x.fields||{}; x.fields.nocob=nc.checked?'1':'0'; return x; };
+    var fl=window.dsFill; window.dsFill=function(d){ fl(d); if(d&&d.nocob!=null&&d.nocob!==''){ nc.checked=String(d.nocob)==='1'; syncC(); } };
+    if(init&&String(init.nocob)==='1'){ nc.checked=true; syncC(); } }
+
+  /* 4. fill buyer from license */
+  var bn=$('f_bname');
+  if(bn&&!window.__dsData){ var note=document.createElement('p'); note.className='licnote'; var lb=document.createElement('button'); lb.type='button'; lb.className='licbtn'; lb.textContent='🪪 Fill from license'; lb.hidden=true; bn.after(lb,note);
+    var fillN=function(f,l){ var n=[f,l].filter(Boolean).join(' ').trim(); if(!n) return false; bn.value=n.toUpperCase(); fire(bn); return true; };
+    if(window.claude&&window.claude.use){ var fi=document.createElement('input'); fi.type='file'; fi.accept='image/*'; fi.setAttribute('capture','environment'); fi.hidden=true; lb.after(fi); var smp=null;
+      window.claude.use('sample').then(function(s){ if(s){ smp=s; lb.hidden=false; } }).catch(function(){});
+      lb.addEventListener('click',function(){ fi.click(); });
+      fi.addEventListener('change',async function(){ var f=fi.files[0]; fi.value=''; if(!f||!smp) return; note.textContent='Reading the license…';
+        try{ var j=await smp.json('This photo shows a US driver\'s license. Reply with ONLY a JSON object {"first": string|null, "last": string|null} holding the license holder\'s first and last name as printed. Use null for anything you cannot read clearly.',{images:[f]});
+          note.textContent=fillN(j&&j.first,j&&j.last)?'Name filled from the license. Double-check the spelling.':'Couldn\'t read the name. Try a closer shot of the front.'; }
+        catch(e){ note.textContent=(e&&e.code==='not_granted')?'Reading licenses isn\'t turned on here.':'Couldn\'t read that photo. Try again closer, with no glare.'; } }); }
+    else if(/\/cover-sheet\//.test(location.pathname)){ lb.hidden=false;
+      lb.addEventListener('click',function(){ var o=document.createElement('div'); o.className='licframe'; var f=document.createElement('iframe'); f.src='../scanner/?embed=1'; f.setAttribute('allow','camera'); f.title='License scanner'; var c=document.createElement('button'); c.type='button'; c.textContent='Close scanner'; c.onclick=function(){ o.remove(); }; o.append(f,c); document.body.append(o); });
+      window.addEventListener('message',function(e){ if(e.origin!==location.origin||!e.data||e.data.type!=='tp-license') return; if(fillN(e.data.first,e.data.last)){ document.querySelectorAll('.licframe').forEach(function(x){ x.remove(); }); note.textContent='Name filled from the license.'; } }); } }
+})();
+</script>
+<script>
+(function(){
+  window.dcPdfName=function(){ var deal=((document.getElementById('f_deal')||{}).value||'').replace(/[^0-9A-Za-z]/g,''), bn=((document.getElementById('f_bname')||{}).value||'').trim().split(/\s+/), last=(bn[bn.length-1]||'').toUpperCase().replace(/[^A-Z0-9-]/g,'');
+    return [deal||'deal',last,'cover'].filter(Boolean).join('-')+'.pdf'; };
+  if(window.claude) return;
+  var probe; try{ probe=navigator.canShare&&navigator.canShare({files:[new File(['x'],'x.pdf',{type:'application/pdf'})]}); }catch(e){ probe=false; }
+  if(!probe) return;
+  var pdf=document.getElementById('pdfBtn'); if(!pdf) return;
+  var sh=document.createElement('button'); sh.type='button'; sh.className='btn ghost'; sh.id='shareBtn'; sh.textContent='Text / Email PDF'; pdf.before(sh);
+  var load=function(src,test){ return window[test]?Promise.resolve():new Promise(function(ok,bad){ var s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=bad; document.head.append(s); }); };
+  sh.addEventListener('click',async function(){ if(sh.disabled) return; sh.disabled=true; var lbl=sh.textContent; sh.textContent='Making…';
+    try{ await Promise.all([load('../html2canvas.min.js','html2canvas'),load('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js','jspdf')]);
+      if(document.fonts&&document.fonts.ready) await document.fonts.ready;
+      var cv=await html2canvas(document.getElementById('sheet'),{backgroundColor:'#FFFFFF',scale:2,logging:false,windowWidth:1200,width:816,onclone:function(cd){ var x=cd.getElementById('sheet'); x.style.zoom='1'; x.style.transform='none'; x.style.boxShadow='none'; x.style.width='816px'; }});
+      var p=new window.jspdf.jsPDF({unit:'pt',format:'letter',orientation:'portrait'}), PW=612, PH=792, M=18, r=Math.min((PW-2*M)/cv.width,(PH-2*M)/cv.height);
+      p.addImage(cv.toDataURL('image/jpeg',0.93),'JPEG',(PW-cv.width*r)/2,M,cv.width*r,cv.height*r);
+      var name=window.dcPdfName(); await navigator.share({files:[new File([p.output('blob')],name,{type:'application/pdf'})],title:name});
+    }catch(e){ if(!(e&&e.name==='AbortError')) console.error(e); }
+    sh.disabled=false; sh.textContent=lbl; });
 })();
 </script>
 </body>
