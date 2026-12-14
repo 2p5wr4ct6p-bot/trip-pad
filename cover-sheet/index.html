@@ -1176,6 +1176,12 @@
   .ptabs{display:flex;position:sticky;top:0;z-index:30;background:#111;padding:8px 12px;gap:8px;border-bottom:3px solid var(--lime)}
   .ptabs button{flex:1;border:0;border-radius:6px;padding:10px;font:700 14px 'Liberation Sans',Arial,sans-serif;background:#2a2a2a;color:#fff;min-height:44px}
   .ptabs button[aria-pressed="true"]{background:var(--lime);color:#111}
+  .ptabs button.pdf{flex:0 0 auto;background:var(--lime);color:#111;padding:10px 12px}
+  .ptabs button.hist{flex:0 0 auto;padding:10px 12px}
+  .toolbar{z-index:40!important}
+  .recpanel{position:fixed!important;left:12px;right:12px;top:calc(70px + env(safe-area-inset-top,0px));width:auto!important;z-index:70}
+  .mwarn:not(:empty),.toolbar .note:not(:empty){position:fixed;left:12px;right:12px;width:auto;top:calc(70px + env(safe-area-inset-top,0px));z-index:65;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+  .toolbar .note:not(:empty){background:#111;padding:10px 12px;border-radius:8px;text-align:center}
   body.t-form .preview-wrap{display:none}
   body.t-sheet .form-panel{display:none}
   .viewfab{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:35;border:0;border-radius:999px;padding:13px 18px;background:var(--lime);color:#111;font:700 15px 'Liberation Sans',Arial,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.3)}
@@ -1218,6 +1224,9 @@
   /* 1. phone tabs */
   var tb=document.createElement('div'); tb.className='ptabs'; tb.innerHTML='<button type="button" data-t="form">📝 Form</button><button type="button" data-t="sheet">📄 Sheet</button>';
   var app=document.querySelector('.app'); if(app) app.before(tb);
+  (function(){ var pdfB=$('pdfBtn'), hb=$('histBtn');
+    if(pdfB){ var x=document.createElement('button'); x.type='button'; x.className='pdf'; x.textContent='⬇ PDF'; x.setAttribute('aria-label','Save PDF'); x.addEventListener('click',function(e){ e.stopPropagation(); pdfB.click(); }); tb.append(x); }
+    if(hb&&window.dcHistory){ var y=document.createElement('button'); y.type='button'; y.className='hist'; y.textContent='🕘'; y.setAttribute('aria-label','History'); y.addEventListener('click',function(e){ e.stopPropagation(); window.dcHistory(); }); tb.append(y); } })();
   var fab=document.createElement('button'); fab.type='button'; fab.className='viewfab'; fab.textContent='View sheet →'; document.body.append(fab);
   function tab(t){ document.body.classList.remove('t-form','t-sheet'); document.body.classList.add('t-'+t); tb.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed',String(b.dataset.t===t)); }); window.scrollTo(0,0); window.dispatchEvent(new Event('resize')); }
   tb.addEventListener('click',function(e){ var b=e.target.closest('button'); if(b) tab(b.dataset.t); }); fab.addEventListener('click',function(){ tab('sheet'); });
