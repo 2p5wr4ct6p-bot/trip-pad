@@ -866,7 +866,9 @@
 .vhint.ok{color:#1a7f37}.vhint.bad{color:#c0262d}
 .tchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
 .tchips button{border:1px solid var(--ui-border);background:#fff;border-radius:5px;padding:6px 9px;font:700 11.5px 'Liberation Sans',Arial,sans-serif;cursor:pointer;min-height:32px}
-.tchips button:active{background:var(--lime)}
+.tchips button[aria-pressed="true"]{background:var(--lime);border-color:#9bb400}
+.tchips .tclr{color:#c0262d;border-color:#e8b4b6}
+.tchips .tclr[hidden]{display:none}
 .mwarn{width:100%;background:#fff200;color:#111;border-radius:6px;padding:8px 12px;font-size:13px;font-weight:700}
 .mwarn:empty{display:none}
 </style>
@@ -875,16 +877,17 @@
   var $=function(id){ return document.getElementById(id); };
   function fire(el){ el.dispatchEvent(new Event('input',{bubbles:true})); }
   var busy=false;
-  var fl=window.dsFill; if(fl) window.dsFill=function(d){ busy=true; try{ fl(d); } finally{ busy=false; } };
+  var fl=window.dsFill; if(fl) window.dsFill=function(d){ busy=true; try{ fl(d); if(d) ['vsamo','vsami','ppmmo','ppmmi'].forEach(function(k){ var el=$('f_'+k); if(el&&d[k]!=null&&d[k]!==''){ el.value=d[k]; fire(el); } }); } finally{ busy=false; } };
 
   /* 1. checklist by deal type */
   var CU=/credit union|\bcu\b|redwood|patelco|golden 1|travis|alliant|navy federal|penfed|safe credit|star one|first tech|mission fed|keypoint|bay fed|stanford fed|sf fire/i;
   function setRed(key,on){ var c=document.querySelector('.citem[data-key="'+key+'"]'), l=c&&c.querySelector('.lab'); if(!l) return; l.classList.toggle('redact',on); l.setAttribute('aria-pressed',String(on)); }
   function applyType(){ if(busy) return; var st=document.querySelector('input[name="struct"]:checked'), cash=!!st&&st.value==='CASH', bank=($('f_bank')||{}).value||'';
     ['APPROVAL','MLA FORM','CREDIT APP','CREDIT BUREAU'].forEach(function(k){ setRed('saleChecklist:'+k,cash); });
-    var cu=CU.test(bank); ['CU REFERENCES','CU MEMBERSHIP FORM'].forEach(function(k){ setRed('saleChecklist:'+k,!cu); }); }
+    var hide=!!bank.trim()&&!CU.test(bank); ['CU REFERENCES','CU MEMBERSHIP FORM'].forEach(function(k){ setRed('saleChecklist:'+k,hide); }); }
   document.querySelectorAll('input[name="struct"]').forEach(function(r){ r.addEventListener('change',applyType); });
-  document.querySelectorAll('.box[data-s]').forEach(function(b){ b.addEventListener('click',function(){ setTimeout(applyType,0); }); });
+  document.querySelectorAll('#structSeg label').forEach(function(l){ l.addEventListener('click',function(e){ if(e.target&&e.target.tagName==='INPUT') return; var r=l.querySelector('input'); if(!r||!r.checked) return; e.preventDefault(); r.checked=false; document.querySelectorAll('.box[data-s]').forEach(function(b){ b.classList.remove('on'); }); applyType(); l.parentNode.dispatchEvent(new Event('change',{bubbles:true})); }); });
+  document.querySelectorAll('.box[data-s]').forEach(function(b){ b.addEventListener('click',applyType); });
   if($('f_bank')) $('f_bank').addEventListener('input',function(){ if(!busy) applyType(); });
 
   /* 4. numbers */
@@ -917,11 +920,17 @@
 
   /* 6. term buttons */
   function terms(moId,miId,list){ var mo=$(moId), mi=$(miId); if(!mo||!mi) return; var row=mo.closest('.frow'), box=document.createElement('div'); box.className='tchips';
-    list.forEach(function(t){ var b=document.createElement('button'); b.type='button'; b.textContent=t[0]+' mo / '+t[1].replace(',000','k'); b.addEventListener('click',function(){ mo.value=t[0]; fire(mo); mi.value=t[1]; fire(mi); }); box.appendChild(b); });
-    row.after(box); }
+    function norm(s){ return String(s||'').replace(/[^0-9]/g,''); }
+    function paint(){ box.querySelectorAll('button[data-mo]').forEach(function(b){ b.setAttribute('aria-pressed',String(norm(mo.value)===b.dataset.mo&&norm(mi.value)===norm(b.dataset.mi))); }); cl.hidden=!(mo.value.trim()||mi.value.trim()); }
+    function set(a,c){ mo.value=a; fire(mo); mi.value=c; fire(mi); paint(); }
+    list.forEach(function(t){ var b=document.createElement('button'); b.type='button'; b.dataset.mo=t[0]; b.dataset.mi=t[1]; b.textContent=t[0]+' mo / '+t[1].replace(',000','k'); b.addEventListener('click',function(){ if(b.getAttribute('aria-pressed')==='true') set('',''); else set(t[0],t[1]); }); box.appendChild(b); });
+    var cl=document.createElement('button'); cl.type='button'; cl.className='tclr'; cl.textContent='✕ Clear'; cl.addEventListener('click',function(){ set('',''); }); box.appendChild(cl);
+    mo.addEventListener('input',paint); mi.addEventListener('input',paint); var fl3=window.dsFill; window.dsFill=function(d){ fl3(d); paint(); }; var c0=document.getElementById('clearBtn'); if(c0) c0.addEventListener('click',function(){ setTimeout(paint,0); });
+    row.after(box); paint(); }
   terms('f_vsamo','f_vsami',[['36','36,000'],['48','48,000'],['60','60,000'],['60','75,000'],['72','75,000'],['72','100,000'],['84','100,000'],['96','100,000'],['120','120,000']]);
   terms('f_ppmmo','f_ppmmi',[['24','25,000'],['36','36,000'],['48','45,000'],['60','60,000']]);
 
+  (function(){ var d=window.__dsData; if(!d){ try{ var s=JSON.parse(localStorage.getItem('dealcover.draft')||'null'); d=s&&s.fields; }catch(e){} } if(!d) return; busy=true; ['vsamo','vsami','ppmmo','ppmmi'].forEach(function(k){ var el=$('f_'+k); if(el&&d[k]!=null&&d[k]!==''&&!el.value){ el.value=d[k]; fire(el); } }); busy=false; })();
   /* 2. missing fields */
   window.dsMissing=function(){ var m=[], v=function(id){ return (($(id)||{}).value||'').trim(); }, st=document.querySelector('input[name="struct"]:checked');
     if(!v('f_deal')) m.push('Deal #'); if(!v('f_sales')) m.push('Salesperson'); if(!st) m.push('Deal structure'); if(!v('f_bname')) m.push('Buyer name');
