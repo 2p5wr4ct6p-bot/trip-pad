@@ -680,6 +680,7 @@
 .fgroup>h2.th{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .ntlab{display:flex;align-items:center;gap:7px;color:#fff;font-size:12px;letter-spacing:.4px;cursor:pointer;text-transform:uppercase}
 .ntlab input{width:18px;height:18px;margin:0;accent-color:var(--lime);cursor:pointer}
+.panel.ntrow [data-v="tym"]{font-style:italic;font-weight:700;letter-spacing:.5px}
 .tiwrap{position:relative}
 .sigrow{display:flex;align-items:flex-start;gap:8px;margin-top:30px}
 .sigrow .sigline{margin-top:0}
@@ -704,7 +705,11 @@
   var cb=document.createElement('input'); cb.type='checkbox'; cb.id='f_notrade';
   if(h){ h.classList.add('th'); var lab=document.createElement('label'); lab.className='ntlab'; lab.append(cb,document.createTextNode('No trade')); h.append(lab); }
   var bt=bar.lastChild, bOrig=bt?bt.textContent:'';
-  function sync(){ wrap.classList.toggle('off',cb.checked); if(bt) bt.textContent=cb.checked?'NO TRADE':bOrig; if(grp) grp.classList.toggle('nt',cb.checked); }
+  var ntSet=function(k,t){ document.querySelectorAll('[data-v="'+k+'"]').forEach(function(e){ e.textContent=t; }); }, trow=document.querySelector('[data-v="tym"]'); trow=trow&&trow.closest('.panel');
+  function ntRow(){ if(cb.checked){ ntSet('tym','NO TRADE'); ntSet('tmodel','—'); ntSet('tstockvin','—'); if(trow) trow.classList.add('ntrow'); } }
+  function sync(){ wrap.classList.toggle('off',cb.checked); if(bt) bt.textContent=cb.checked?'NO TRADE':bOrig; if(grp) grp.classList.toggle('nt',cb.checked);
+    if(cb.checked) ntRow(); else { if(trow) trow.classList.remove('ntrow'); ['f_tym','f_tmodel','f_tstock','f_tvin'].forEach(function(id){ var e=document.getElementById(id); if(e) e.dispatchEvent(new Event('input',{bubbles:true})); }); } }
+  ['f_tym','f_tmodel','f_tstock','f_tvin'].forEach(function(id){ var e=document.getElementById(id); if(e) e.addEventListener('input',function(){ setTimeout(ntRow,0); }); });
   cb.addEventListener('change',sync);
   var cl=document.getElementById('clearBtn'); if(cl) cl.addEventListener('click',function(){ setTimeout(sync,0); });
   var rd=window.dsRead; if(rd) window.dsRead=function(){ var r=rd(); r.fields=r.fields||{}; r.fields.notrade=cb.checked?'1':'0'; return r; };
