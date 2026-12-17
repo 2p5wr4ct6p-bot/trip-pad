@@ -1663,6 +1663,8 @@ body.locked .form-panel{opacity:.55}
 .nupick button[aria-pressed="true"]{background:var(--lime);border-color:var(--lime);color:#111}
 .nupick button[aria-pressed="true"] i::after{content:'✓'}
 .nupick.chosen button[aria-pressed="false"]{opacity:.35}
+.nutag{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:var(--lime);color:#000;font-weight:800;font-size:12px;letter-spacing:.8px;padding:3px 10px;border-radius:3px;font-style:normal;line-height:1.25}
+.nutag[hidden]{display:none}
 .nuseg{display:flex;gap:8px;margin:0 0 10px}
 .nuseg button{flex:1;min-height:40px;border:1.5px solid var(--ui-border,#ccc);background:#fff;border-radius:6px;font:700 14px 'Liberation Sans',Arial,sans-serif;letter-spacing:.5px;cursor:pointer}
 .nuseg button[aria-pressed="true"]{background:#111;color:var(--lime);border-color:#111}
@@ -1675,10 +1677,11 @@ body.locked .form-panel{opacity:.55}
   bar.style.position='relative';
   var tnode=null; bar.childNodes.forEach(function(n){ if(n.nodeType===3&&/VEHICLE LOGISTICS/.test(n.textContent)) tnode=n; }); if(!tnode) return;
   var pick=document.createElement('div');
+  bar.style.position='relative'; var tag=document.createElement('span'); tag.className='nutag'; tag.hidden=true; bar.append(tag);
   var seg=document.createElement('div'); seg.className='nuseg'; seg.setAttribute('role','group'); seg.setAttribute('aria-label','New, used or certified used'); seg.innerHTML='<button type="button" data-n="NEW">New</button><button type="button" data-n="USED">Used</button><button type="button" data-n="CERTIFIED USED">Certified used</button>';
   var body=pym.closest('.fbody'); body.insertBefore(seg,body.firstChild);
   var cur='';
-  function paint(){ [pick,seg].forEach(function(h){ h.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed',String(b.dataset.n===cur)); }); }); tnode.textContent=(cur?'('+cur+' CAR) ':'')+'VEHICLE LOGISTICS'; }
+  function paint(){ [pick,seg].forEach(function(h){ h.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed',String(b.dataset.n===cur)); }); }); tnode.textContent='VEHICLE LOGISTICS'; tag.textContent=cur?cur+' CAR':''; tag.hidden=!cur; }
   function set(v,quiet){ cur=(cur===v?'':v); paint(); if(!quiet){ document.dispatchEvent(new Event('change')); pym.dispatchEvent(new Event('change',{bubbles:true})); } }
   [pick,seg].forEach(function(h){ h.addEventListener('click',function(e){ var b=e.target.closest('button'); if(b) set(b.dataset.n); }); });
   var rd=window.dsRead; if(rd) window.dsRead=function(){ var x=rd(); x.fields=x.fields||{}; x.fields.nu=cur; return x; };
