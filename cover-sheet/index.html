@@ -1407,7 +1407,7 @@ body.locked .form-panel{opacity:.55}
   /* lock */
   var lb=document.createElement('div'); lb.className='lockbar'; lb.setAttribute('role','status'); lb.innerHTML='<span>🔒 This sheet is locked. Unlock it to make changes.</span><button type="button">Unlock</button>'; bar.append(lb);
   var lk=document.createElement('button'); lk.type='button'; lk.className='btn ghost'; lk.id='lockBtn'; lk.textContent='🔒 Lock'; lk.title='Lock this sheet so it can\'t be changed by accident'; var clr=$('clearBtn'); if(clr) clr.before(lk); else bar.append(lk);
-  var KEEP=['pdfBtn','shareBtn','histBtn','clearBtn','lockBtn','printBtn'];
+  var KEEP=['pdfBtn','shareBtn','histBtn','clearBtn','lockBtn','printBtn','copyBtn'];
   var locked=false;
   function setLock(on,quiet){ locked=!!on; document.body.classList.toggle('locked',locked); lk.textContent=locked?'🔓 Unlock':'🔒 Lock';
     [panel,sheet].forEach(function(el){ if(el){ if(locked) el.setAttribute('inert',''); else el.removeAttribute('inert'); } });
@@ -1582,5 +1582,77 @@ body.locked .form-panel{opacity:.55}
     dl.addEventListener('input',function(){ clearTimeout(t); t=setTimeout(check,500); }); dl.addEventListener('blur',check); }
 })();
 </script>
+<style>
+.missline{display:none;margin:6px 0 0;padding:6px 10px;border:2px solid #c0262d;border-radius:3px;color:#c0262d;font-weight:700;font-size:10.5px;letter-spacing:.3px;line-height:1.35}
+.missline.show{display:block}
+.missline b{font-weight:800;margin-right:4px}
+.copynote{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:60;background:#111;color:#fff;border-left:4px solid var(--lime);padding:10px 14px;border-radius:6px;font:700 13px 'Liberation Sans',Arial,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.ptabs button.copy{flex:0 0 auto;padding:10px 12px}
+</style>
+<script>
+(function(){
+  var $=function(i){ return document.getElementById(i); };
+  /* ---- Missing-items flag on the sheet ---- */
+  var ti=$('tiChecklist'), sc=$('saleChecklist');
+  if(ti&&sc){
+    var ml=document.createElement('div'); ml.className='missline'; ml.setAttribute('aria-live','polite'); ti.after(ml);
+    var name=function(c){ var l=c.querySelector('.lab'); if(!l) return ''; var t=''; l.childNodes.forEach(function(n){ if(!(n.classList&&n.classList.contains('sup'))) t+=n.textContent; }); return t.replace(/\s+/g,' ').trim(); };
+    var open=function(host){ var out=[]; host.querySelectorAll('.citem').forEach(function(c){ var l=c.querySelector('.lab'); if(!l||l.classList.contains('redact')) return; if(c.querySelector('.box.on')) return; var n=name(c); if(n) out.push(n); }); return out; };
+    var paint=function(){
+      var started=(($('f_deal')||{}).value||'').trim()||(($('f_bname')||{}).value||'').trim();
+      var m=open(sc), tw=ti.closest('.tiwrap'); if(!(tw&&tw.classList.contains('off'))) m=m.concat(open(ti).map(function(x){ return 'TRADE: '+x; }));
+      var sr=document.querySelector('.foot .sigrow'); if(sr&&!sr.classList.contains('signed')) m.push('MANAGER SIGNATURE');
+      ml.innerHTML=''; if(started&&m.length){ var b=document.createElement('b'); b.textContent='MISSING ('+m.length+'):'; ml.append(b,document.createTextNode(m.join(' · '))); }
+      ml.classList.toggle('show',!!(started&&m.length)); };
+    var t; var later=function(){ clearTimeout(t); t=setTimeout(paint,30); };
+    [sc,ti].forEach(function(h){ new MutationObserver(later).observe(h,{subtree:true,attributes:true,attributeFilter:['class']}); });
+    var tw=ti.closest('.tiwrap'); if(tw) new MutationObserver(later).observe(tw,{attributes:true,attributeFilter:['class']});
+    var sr=document.querySelector('.foot .sigrow'); if(sr) new MutationObserver(later).observe(sr,{attributes:true,attributeFilter:['class']});
+    document.addEventListener('input',later,true); document.addEventListener('change',later,true); document.addEventListener('click',later,true);
+    setTimeout(paint,200); window.dcMissing=paint;
+  }
+
+  /* ---- Copy to new deal (keeps customer, clears the deal) ---- */
+  if(window.__dsData) return; /* Fun Trip Pad opens one sheet per logged deal */
+  var clr=$('clearBtn'); if(!clr) return;
+  var KEEP=['f_bname','f_bphone','f_cname','f_cphone','f_sales'];
+  function note(msg){ var n=document.createElement('div'); n.className='copynote'; n.textContent=msg; document.body.append(n); setTimeout(function(){ n.remove(); },3200); }
+  function copyNew(){
+    var bn=(($('f_bname')||{}).value||'').trim(); if(!bn){ note('Add a buyer name first, then copy to a new deal.'); return; }
+    if(document.body.classList.contains('locked')){ var lk=$('lockBtn'); if(lk) lk.click(); }
+    try{ if(window.dcSnap) window.dcSnap(); }catch(e){}
+    var keep={}; KEEP.forEach(function(id){ var e=$(id); if(e) keep[id]=e.value; }); var nc=$('f_nocob'), ncOn=nc&&nc.checked;
+    delete clr.dataset.arm; clr.click(); clr.click();
+    setTimeout(function(){
+      KEEP.forEach(function(id){ var e=$(id); if(e&&keep[id]!=null){ e.value=keep[id]; e.dispatchEvent(new Event('input',{bubbles:true})); } });
+      if(nc&&ncOn){ nc.checked=true; nc.dispatchEvent(new Event('change',{bubbles:true})); }
+      var tb=$('todayBtn'); if(tb) tb.click();
+      var d=$('f_deal'); if(d){ try{ d.focus({preventScroll:false}); }catch(e){} }
+      note('New deal started for '+bn.toUpperCase()+' — enter the new deal #. The old sheet is saved in History.');
+    },60);
+  }
+  var b=document.createElement('button'); b.type='button'; b.className='btn ghost'; b.id='copyBtn'; b.textContent='⧉ Copy to new deal'; b.title='Start a new sheet with the same customer (Alt+C)'; clr.before(b); b.addEventListener('click',copyNew);
+  var pt=document.querySelector('.ptabs'); if(pt){ var y=document.createElement('button'); y.type='button'; y.className='copy'; y.textContent='⧉'; y.setAttribute('aria-label','Copy to new deal'); y.title='Copy to new deal'; y.addEventListener('click',function(e){ e.stopPropagation(); copyNew(); }); pt.append(y); }
+  document.addEventListener('keydown',function(e){ if(e.altKey&&!e.ctrlKey&&!e.metaKey&&(e.key||'').toLowerCase()==='c'){ e.preventDefault(); copyNew(); } });
+})();
+</script>
+
+<style>
+[data-v="down"]{color:#14883a!important}
+#f_down{color:#14883a;font-weight:700}
+</style>
+<script>
+(function(){
+  var d=document.getElementById('f_down'); if(!d) return;
+  d.placeholder='$2,500.00';
+  function fmt(v){ var c=String(v||'').replace(/[^0-9.]/g,''); if(!c) return ''; var a=c.split('.'), i=(a[0].replace(/^0+(?=\d)/,'')||(a.length>1?'0':'')), dec=a.length>1?'.'+a.slice(1).join('').slice(0,2):''; if(!i&&!dec) return ''; return '$'+i.replace(/\B(?=(\d{3})+(?!\d))/g,',')+dec; }
+  function apply(){ var v=d.value, f=fmt(v); if(f===v) return; var p=d.selectionStart==null?v.length:d.selectionStart, digitsBefore=v.slice(0,p).replace(/[^0-9.]/g,'').length;
+    d.value=f; var pos=f.length; if(document.activeElement===d){ var n=0; for(var k=0;k<f.length;k++){ if(/[0-9.]/.test(f[k])) n++; if(n>=digitsBefore){ pos=k+1; break; } } if(digitsBefore===0) pos=f.length?1:0; try{ d.setSelectionRange(pos,pos); }catch(e){} }
+    document.querySelectorAll('[data-v="down"]').forEach(function(e){ e.textContent=f; }); }
+  d.addEventListener('input',apply); d.addEventListener('blur',function(){ setTimeout(apply,0); });
+  setTimeout(apply,0);
+})();
+</script>
+
 </body>
 </html>
