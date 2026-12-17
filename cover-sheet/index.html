@@ -541,7 +541,7 @@
     {items:['INSURANCE','OFAC / IDONE','TCUV','APPROVAL'], tags:['c','c','v','d']},
     {items:['CREDIT APP','PAYPLAN','MLA FORM','SALES-TAX'], tags:['c','d','d','d']},
     {items:['CREDIT BUREAU','INVOICE','CU MEMBERSHIP FORM','PHOTOS'], tags:['c','v','c','v']},
-    {items:['DECLINATION / ACCEPTANCE FORM',null,null,null], tags:[null,null,null,null], lone:[null,'d']}
+    {items:['DECLINATION / ACCEPTANCE FORM','NMVTIS','CARFAX',null], tags:['d','v',null,null], lone:[null,null,null,'v']}
   ];
   function renderChecklist(host, rows, defaultTag){
     rows.forEach(function(r){
@@ -1124,7 +1124,7 @@
   /* 3. checklist progress */
   var sc=$('saleChecklist'), sbar=sc&&sc.previousElementSibling;
   if(sbar){ var pr=document.createElement('span'); pr.className='prog'; sbar.append(pr);
-    var prog=function(){ var tot=0,done=0; sc.querySelectorAll('.citem').forEach(function(c){ var l=c.querySelector('.lab'); if(l&&l.classList.contains('redact')) return; tot++; if(c.querySelector('.box.on')) done++; }); pr.textContent=done===tot&&tot?'✓ ALL '+tot+' DONE':done+' / '+tot+' DONE'; pr.classList.toggle('done',done===tot&&tot>0); };
+    var prog=function(){ var tot=0,done=0; sc.querySelectorAll('.citem').forEach(function(c){ var l=c.querySelector('.lab'); if((l&&l.classList.contains('redact'))||c.classList.contains('nuoff')) return; tot++; if(c.querySelector('.box.on')) done++; }); pr.textContent=done===tot&&tot?'✓ ALL '+tot+' DONE':done+' / '+tot+' DONE'; pr.classList.toggle('done',done===tot&&tot>0); };
     new MutationObserver(prog).observe(sc,{subtree:true,attributes:true,attributeFilter:['class']}); prog(); }
 
   /* 5. no co-buyer */
@@ -1599,7 +1599,7 @@ body.locked .form-panel{opacity:.55}
   if(ti&&sc){
     var ml=document.createElement('div'); ml.className='missline'; ml.setAttribute('aria-live','polite'); ti.after(ml);
     var name=function(c){ var l=c.querySelector('.lab'); if(!l) return ''; var t=''; l.childNodes.forEach(function(n){ if(!(n.classList&&n.classList.contains('sup'))) t+=n.textContent; }); return t.replace(/\s+/g,' ').trim(); };
-    var open=function(host){ var out=[]; host.querySelectorAll('.citem').forEach(function(c){ var l=c.querySelector('.lab'); if(!l||l.classList.contains('redact')) return; if(c.querySelector('.box.on')) return; var n=name(c); if(n) out.push(n); }); return out; };
+    var open=function(host){ var out=[]; host.querySelectorAll('.citem').forEach(function(c){ var l=c.querySelector('.lab'); if(!l||l.classList.contains('redact')||c.classList.contains('nuoff')) return; if(c.querySelector('.box.on')) return; var n=name(c); if(n) out.push(n); }); return out; };
     var paint=function(){
       var started=(($('f_deal')||{}).value||'').trim()||(($('f_bname')||{}).value||'').trim();
       var m=open(sc), tw=ti.closest('.tiwrap'); if(!(tw&&tw.classList.contains('off'))) m=m.concat(open(ti).map(function(x){ return 'TRADE: '+x; }));
@@ -1665,6 +1665,7 @@ body.locked .form-panel{opacity:.55}
 .nupick.chosen button[aria-pressed="false"]{opacity:.35}
 .nutag{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:var(--lime);color:#000;font-weight:800;font-size:12px;letter-spacing:.8px;padding:3px 10px;border-radius:3px;font-style:normal;line-height:1.25}
 .nutag[hidden]{display:none}
+.citem.nuoff .box,.citem.nuoff .lab,.citem.nuall,.ctagonly.nuall{visibility:hidden}
 .nuseg{display:flex;gap:8px;margin:0 0 10px}
 .nuseg button{flex:1;min-height:40px;border:1.5px solid var(--ui-border,#ccc);background:#fff;border-radius:6px;font:700 14px 'Liberation Sans',Arial,sans-serif;letter-spacing:.5px;cursor:pointer}
 .nuseg button[aria-pressed="true"]{background:#111;color:var(--lime);border-color:#111}
@@ -1681,7 +1682,7 @@ body.locked .form-panel{opacity:.55}
   var seg=document.createElement('div'); seg.className='nuseg'; seg.setAttribute('role','group'); seg.setAttribute('aria-label','New, used or certified used'); seg.innerHTML='<button type="button" data-n="NEW">New</button><button type="button" data-n="USED">Used</button><button type="button" data-n="CERTIFIED USED">Certified used</button>';
   var body=pym.closest('.fbody'); body.insertBefore(seg,body.firstChild);
   var cur='';
-  function paint(){ [pick,seg].forEach(function(h){ h.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed',String(b.dataset.n===cur)); }); }); tnode.textContent='VEHICLE LOGISTICS'; var inv=document.querySelector('.citem[data-key="saleChecklist:INVOICE"] .lab'); if(inv){ var u=cur==='USED'||cur==='CERTIFIED USED'; inv.textContent=u?'👧🏽💙📖, NMVTIS, 🦊':'INVOICE'; inv.title=u?'KBB, NMVTIS, CARFAX':'Tap to black out (not needed on this deal)'; } tag.textContent=cur?cur+' CAR':''; tag.hidden=!cur; }
+  function paint(){ [pick,seg].forEach(function(h){ h.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed',String(b.dataset.n===cur)); }); }); tnode.textContent='VEHICLE LOGISTICS'; var inv=document.querySelector('.citem[data-key="saleChecklist:INVOICE"] .lab'); if(inv){ var u=cur==='USED'||cur==='CERTIFIED USED'; inv.textContent=u?'👧🏽💙📖':'INVOICE'; inv.title=u?'KBB':'Tap to black out (not needed on this deal)'; var nm=document.querySelector('.citem[data-key="saleChecklist:NMVTIS"]'), cf=document.querySelector('.citem[data-key="saleChecklist:CARFAX"]'); if(cf){ var cl=cf.querySelector('.lab'); if(cl){ cl.textContent='🦊'; cl.title='CARFAX'; } } [nm,cf].forEach(function(c){ if(c) c.classList.toggle('nuoff',!u); }); if(cf) cf.classList.toggle('nuall',!u); var tl=cf&&cf.nextElementSibling; if(tl&&tl.classList.contains('ctagonly')) tl.classList.toggle('nuall',!u); } tag.textContent=cur?cur+' CAR':''; tag.hidden=!cur; }
   function tcuv(){ var l=document.querySelector('.citem[data-key="saleChecklist:TCUV"] .lab'); if(!l) return; var on=cur==='USED'||cur==='NEW';
     if(on&&!l.classList.contains('redact')){ l.classList.add('redact'); l.setAttribute('aria-pressed','true'); l.dataset.nuAuto='1'; }
     else if(!on&&(l.dataset.nuAuto||cur==='CERTIFIED USED')){ l.classList.remove('redact'); l.setAttribute('aria-pressed','false'); delete l.dataset.nuAuto; } }
