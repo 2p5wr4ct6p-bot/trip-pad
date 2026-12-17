@@ -115,7 +115,8 @@
   .citem{display:flex;align-items:center;gap:7px;padding:9px 8px;font-weight:700;font-size:11.5px;position:relative}
   .tag{font-weight:700;font-size:13px;margin-right:2px}
   .tag.c{color:var(--c)}.tag.v{color:var(--v)}.tag.d{color:var(--d)}.tag.t{color:var(--t)}
-  .citem .box{width:18px;height:18px;border-width:2px;flex:0 0 18px;cursor:pointer}
+  .ctagonly{display:flex;align-items:center;padding:9px 8px;font-weight:700;font-size:11.5px}
+.citem .box{width:18px;height:18px;border-width:2px;flex:0 0 18px;cursor:pointer}
   .citem .box.on::after{font-size:15px;inset:-3px 0 0 0}
   .citem .lab{line-height:1.05;cursor:pointer;padding:2px 4px;margin:-2px -4px;border-radius:2px;-webkit-tap-highlight-color:transparent;transition:background .12s}
   .citem .lab.redact,.citem .lab.redact *{background:#000;color:#000!important}
@@ -539,12 +540,13 @@
     {items:['DRIVER LICENSE','CU REFERENCES','VIN-VERIFICATION','REBATE FORM(S)'], tags:['c','c','v','d']},
     {items:['INSURANCE','OFAC / IDONE','TCUV','APPROVAL'], tags:['c','c','v','d']},
     {items:['CREDIT APP','PAYPLAN','MLA FORM','SALES-TAX'], tags:['c','d','d','d']},
-    {items:['CREDIT BUREAU','INVOICE','CU MEMBERSHIP FORM','PHOTOS'], tags:['c','v','c','v']}
+    {items:['CREDIT BUREAU','INVOICE','CU MEMBERSHIP FORM','PHOTOS'], tags:['c','v','c','v']},
+    {items:['DECLINATION / ACCEPTANCE FORM',null,null,null], tags:[null,null,null,null], lone:[null,'d']}
   ];
   function renderChecklist(host, rows, defaultTag){
     rows.forEach(function(r){
       r.items.forEach(function(label,i){
-        if(label===null){ host.appendChild(document.createElement('div')); return; }
+        if(label===null){ var e0=document.createElement('div'); if(r.lone&&r.lone[i]){ e0.className='ctagonly'; e0.innerHTML='<span class="tag '+r.lone[i]+'">'+r.lone[i].toUpperCase()+'</span>'; } host.appendChild(e0); return; }
         var cell=document.createElement('div'); cell.className='citem';
         var tag = (i>0) ? (r.tags?r.tags[i-1]:defaultTag) : null; // leading tag before cols 2-4
         var lead = tag ? '<span class="tag '+tag+'">'+tag.toUpperCase()+'</span>' : '';
