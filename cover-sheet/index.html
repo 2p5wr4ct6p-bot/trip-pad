@@ -3351,6 +3351,10 @@ body.locked .form-panel{opacity:.55}
   if(c&&!document.querySelector('.toolbar .sx-tbbreak')){ var br=document.createElement('div'); br.className='sx-tbbreak'; c.before(br); }
   var after=p; [hw,l].forEach(function(e){ if(e){ after.after(e); after=e; } }); },100); })();
 </script>
+<style>/* form deal structure buttons: same check box as the sheet */
+#structSeg label span{display:inline-flex;align-items:center;gap:7px}
+#structSeg label span::before{width:15px;height:15px;border:2px solid #000;background:#fff;flex:none;display:inline-flex;align-items:center;justify-content:center;font:700 14px/1 Arial,Helvetica,sans-serif;color:transparent;box-sizing:border-box;content:"\2713"}
+#structSeg input:checked + span::before{color:#000;border-width:2.5px}</style>
 
 </body>
 </html>
