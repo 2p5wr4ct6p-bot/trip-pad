@@ -3343,6 +3343,14 @@ body.locked .form-panel{opacity:.55}
   b.innerHTML='<svg class="hico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Lock'; return true; }
   if(!add()){ var n=0, t=setInterval(function(){ if(add()||++n>40) clearInterval(t); },100); } })();
 </script>
+<style>.toolbar .sx-tbbreak{flex-basis:100%;height:0;margin:0;padding:0}</style>
+<script>
+/* move History and Lock down to the left button row, after Save PDF */
+(function(){ var n=0, t=setInterval(function(){ var h=document.getElementById('histBtn'), l=document.getElementById('lockBtn'), p=document.getElementById('pdfBtn'), c=document.getElementById('copyBtn');
+  if(!(l&&p)&&++n<40) return; clearInterval(t); if(!p) return; var hw=h&&h.closest('.recwrap');
+  if(c&&!document.querySelector('.toolbar .sx-tbbreak')){ var br=document.createElement('div'); br.className='sx-tbbreak'; c.before(br); }
+  var after=p; [hw,l].forEach(function(e){ if(e){ after.after(e); after=e; } }); },100); })();
+</script>
 
 </body>
 </html>
