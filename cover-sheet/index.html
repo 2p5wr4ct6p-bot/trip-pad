@@ -3386,6 +3386,14 @@ body.locked .form-panel{opacity:.55}
 #sheet .mlab{color:#8c8c8c!important;letter-spacing:.07em!important}
 #sheet .val,#sheet .val.sm{font-size:14px;font-weight:700}
 #sheet .val.em{font-size:13px}</style>
+<style>.sx-kbb{height:26px;width:auto;display:block;margin:-4px 0}</style>
+<script>
+/* KBB: black-and-white Kelley Blue Book badge (Jonathan's picture) instead of the emoji */
+(function(){ var url='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEUAAABgCAYAAABL7L+sAAAEaElEQVR42u1d0XLEIAg8Gf//l+1DJx3rKSwIajLJUye5RN0sICum6TNxlFLK59AjpZSs99LnPb6O7PRWjhmQB3lfprygvKC8oLygvKC8oLygeM8vbglKKaU7+Ovc6NpqwGjHW+eu19dmnnMkU6Q3zLEDAS6SPbTKV3Bmg5yXQDwuIdSYkyV5XAmIGyhXZ3sD9sig22doWGdqL0pkWiEncEDMiEw5QPGaZpe2LW+zylZW9N4EN8BSihoAFLiU0sikioU92cN0JDA+azTZ1imXbeYzAsQr4mjvHbEmZJ6iNRfpNx6OeDSJG0TBFD550wzq6nyUKaHATIdkj3DbPqI33+DMD/FVrbkgcxqJPeTBEIkBKSV28C2T0LzoeiYHnoUxSRmG1U6Re6MSU9A5CTLwwX1pq55Sg4O+YY5h9fl2wIjv4hwvzeQfSGdqAKzOb8SSHnAjQDRtJ6vZoJEEdZbo/ESa/6AOmp1qIBEHbaQdnKXT6O8lQEfgMkxKMCgaJ+ad+8wwQCs9DEHRRBxtBPKawUqmbIlErQmxPsUjq/UCZPQ8a45U3ZdC9RTNjHWmjfq5EWJW8jCdCB+yWrX78imWqHPCoGZf2igK0R1KtiL6x91PsyLvk44Lh1yfGJmRlJxJ0eCiupTMcdc5GaIXktt+SFGqJgZp1Ckv9RwRorULZFzfNID8Y4ok9NYh0ENB0yj00sBnZNFmXpb+mIIo395LlxEVBTOJa40DaZYCvAGxVBwsCPWF0Mgzo4dYBCTPtpRSR/oLyRpwZhfDo8q+ZtqqMcjtBTQsS1mq9vfI8zjtBnHao1lwSwiybFXRsiWiHMOzra+cLyIZvMsxSgopYjPTwXujsJAc5LTCgYl04MlaYvFU0+kyRZsxcwvndzCj3nSEOKYgtazScqY3MB4voClgLq7Lpmgi5gEMKlC77yHURqHadLjBz0oOqPQoMRedp9CElvkvT+GEJCs46CJb+2I01Qzmoh2UstZoZa2PQ5ZJhbZ0pRj1DZLDrdli2VAgZc2ISWlXBl1KMZASh/bviJDcVjzVJuPlgMn7OwZth70iAlfSZVktZGv6tDdZ6k2kYj1tMWHrS6xh2q28S4ouaFFeT5LsVUb1/I3Gl1hYmjU1YRd7tPOGdkF8NHhteaiXY51xtMVQbDfMkdAB9qIMEqk6wJcl2+U86t5Q0XnGDy3fQ6gBhoscHKNWAqLaGdauop0mYXL6SK/vy7fLrQRHG2637Tb12Aq3UwfOEUU0o4XxIDNxB2rJh6osVQKWgXrlW3lVKZbmGwY7VwnCd3FIOzY0W+k8Nj5sBQXp+AgsNOONBIdOrmzcNe/JJ4DBSQA7gKGn1MW+H6p6QXm4T4n66MzjmGLZKfpYUDq6Sdr5GbPt5jMC4/pbqwXfnimImIyuTj7mi4CKzRHbgMmngdEDpvwey6ITnQrITtbQ6YDsACafDsYOc6K7ALKSNXQ3QFYA477us2Pnqnc/6JR/CnJSu3R3QCLapycA4t2PHxAELhvn+z6wAAAAAElFTkSuQmCC', K='\ud83d\udc99\ud83d\udcd6', IMG='<img class="sx-kbb" src="'+url+'" alt="KBB">';
+  function fix(root){ (root||document).querySelectorAll('.citem[data-key$=":INVOICE"] .lab').forEach(function(l){ if(l.textContent.indexOf(K)>=0&&!l.querySelector('.sx-kbb')) l.innerHTML=IMG; }); }
+  var lb=document.querySelector('#saleChecklist .citem[data-key="saleChecklist:INVOICE"] .lab'); if(lb&&window.MutationObserver) new MutationObserver(function(){ fix(); }).observe(lb,{childList:true,characterData:true,subtree:true});
+  var dcf=window.dcFill; if(dcf) window.dcFill=function(doc){ var r=dcf.apply(this,arguments); try{ if(doc&&doc.querySelectorAll) fix(doc); }catch(e){} return r; }; fix(); })();
+</script>
 
 </body>
 </html>
