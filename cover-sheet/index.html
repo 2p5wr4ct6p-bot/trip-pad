@@ -3416,6 +3416,13 @@ body.locked .form-panel{opacity:.55}
 <style>/* bank / credit union label: black text, lime dots (matches the lime-on-black logos) */
 #sheet .banklbl .bk,#sheet .banklbl .bk *{color:#000!important;background:none!important;-webkit-text-fill-color:#000!important}
 #sheet .banklbl .bkdots i{background:#c6e500!important;box-shadow:0 0 0 1.5px #000}</style>
+<style>/* lime racing stripe down the left edge of the sheet */
+#sheet{position:relative}
+#sheet>.sx-stripe{position:absolute;left:0;top:0;bottom:0;width:10px;background:#c6e500;border-right:3px solid #000;z-index:5;pointer-events:none}</style>
+<script>
+(function(){ var sh=document.getElementById('sheet'); if(sh&&!sh.querySelector(':scope>.sx-stripe')){ var d=document.createElement('div'); d.className='sx-stripe'; sh.prepend(d); } })();
+(function(){ var dcf=window.dcFill; if(!dcf) return; window.dcFill=function(doc){ var r=dcf.apply(this,arguments); try{ if(doc&&doc!==document){ var sh=doc.getElementById('sheet'), st=sh&&sh.querySelector('.sx-stripe'); if(st){ st.style.height=sh.scrollHeight+'px'; st.style.bottom='auto'; } } }catch(e){} return r; }; })();
+</script>
 
 </body>
 </html>
