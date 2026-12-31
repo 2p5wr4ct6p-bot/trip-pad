@@ -3319,6 +3319,16 @@ body.locked .form-panel{opacity:.55}
   var later=function(){ setTimeout(sync,60); }; document.querySelectorAll('input[name="struct"]').forEach(function(r){ r.addEventListener('change',later); }); document.querySelectorAll('#structSeg label,.box[data-s]').forEach(function(b){ b.addEventListener('click',later); });
   var clr=document.getElementById('clearBtn'); if(clr) clr.addEventListener('click',later); var fl=window.dsFill; if(fl) window.dsFill=function(){ var r=fl.apply(this,arguments); later(); return r; }; later(); })();
 </script>
+<style>#saleChecklist .citem.nuoff,#saleChecklist .citem.nuall,#saleChecklist>div:empty,#saleChecklist>.ctagonly{display:none!important}
+#saleChecklist .citem>.tag.own{margin-left:auto;margin-right:0}</style>
+<script>
+/* sale checklist: each item keeps its own letter, so removed items close up with no gaps */
+(function(){ var g=document.getElementById('saleChecklist'); if(!g) return; var cells=[].slice.call(g.children);
+  for(var r=0;r<cells.length;r+=4){ for(var c=0;c<4;c++){ var cell=cells[r+c]; if(!cell) continue;
+      if(c<3){ var nx=cells[r+c+1], lt=nx&&nx.firstElementChild; if(lt&&lt.classList.contains('tag')&&!lt.style.marginLeft&&cell.classList.contains('citem')){ lt.classList.add('own'); cell.appendChild(lt); } }
+      else { var tr=cell.querySelector(':scope > .tag[style*="margin-left"]'); if(tr){ tr.classList.add('own'); tr.style.marginLeft=''; } } } }
+})();
+</script>
 
 </body>
 </html>
