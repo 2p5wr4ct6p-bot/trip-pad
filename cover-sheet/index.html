@@ -3395,13 +3395,10 @@ body.locked .form-panel{opacity:.55}
   var dcf=window.dcFill; if(dcf) window.dcFill=function(doc){ var r=dcf.apply(this,arguments); try{ if(doc&&doc.querySelectorAll) fix(doc); }catch(e){} return r; }; fix(); })();
 </script>
 <style></style>
-<style>/* Deal #: split tab (black "DEAL #" tab joined to a white number box) */
-#sheet .dealbox{background:none!important;padding:0!important;transform:none!important}
-#sheet .dealbox .inner{transform:none!important;display:inline-flex;align-items:stretch;border:3px solid #000}
-#sheet .dealbox .dtxt{background:#000;color:#c6e500!important;padding:6px 12px;font-size:16px!important;display:flex;align-items:center;letter-spacing:1px}
-#sheet .dealbox .dnum{color:#000!important;padding:2px 14px;font-size:28px!important;min-width:120px;text-align:center;display:flex;align-items:center;justify-content:center}
-#sheet .dealbox .dnum[data-v]:empty{display:none}
-#sheet .dealbox .dnum[data-v]:not(:empty) + .dnum{display:none}</style>
+<style>/* Deal #: outline (white box, thick black border, lime highlighter under the number) */
+#sheet .dealbox{background:#fff!important;border:3px solid #000}
+#sheet .dealbox .dtxt{color:#000!important}
+#sheet .dealbox .dnum{color:#000!important;background:linear-gradient(transparent 62%,#c6e500 62%)}</style>
 
 </body>
 </html>
