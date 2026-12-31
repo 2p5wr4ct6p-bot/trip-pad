@@ -3314,12 +3314,12 @@ body.locked .form-panel{opacity:.55}
 </script>
 <script>
 /* cash deal: drop CU MEMBERSHIP FORM from the checklist entirely (box, label and its C) */
-(function(){ var c=document.querySelector('#saleChecklist .citem[data-key="saleChecklist:CU MEMBERSHIP FORM"]'); if(!c) return; var nx=c.nextElementSibling, tg=nx&&nx.querySelector(':scope > .tag');
-  function sync(){ var u=!!document.querySelector('input[name="struct"][value="CASH"]:checked'); c.classList.toggle('nuoff',u); if(tg) tg.classList.toggle('sx-tghide',u); }
+(function(){ var cs=['CU MEMBERSHIP FORM','CU REFERENCES','CREDIT BUREAU','APPROVAL','MLA FORM'].map(function(k){ return document.querySelector('#saleChecklist .citem[data-key="saleChecklist:'+k+'"]'); }).filter(Boolean); if(!cs.length) return;
+  function sync(){ var u=!!document.querySelector('input[name="struct"][value="CASH"]:checked'); cs.forEach(function(c){ c.classList.toggle('sx-cashoff',u); c.classList.toggle('nuoff',u); }); }
   var later=function(){ setTimeout(sync,60); }; document.querySelectorAll('input[name="struct"]').forEach(function(r){ r.addEventListener('change',later); }); document.querySelectorAll('#structSeg label,.box[data-s]').forEach(function(b){ b.addEventListener('click',later); });
   var clr=document.getElementById('clearBtn'); if(clr) clr.addEventListener('click',later); var fl=window.dsFill; if(fl) window.dsFill=function(){ var r=fl.apply(this,arguments); later(); return r; }; later(); })();
 </script>
-<style>#saleChecklist .citem.nuoff,#saleChecklist .citem.nuall,#saleChecklist>div:empty,#saleChecklist>.ctagonly{display:none!important}
+<style>#saleChecklist .citem.nuoff,#saleChecklist .citem.nuall,#saleChecklist .citem.sx-cashoff,#saleChecklist>div:empty,#saleChecklist>.ctagonly{display:none!important}
 #saleChecklist .citem>.tag.own{margin-left:auto;margin-right:0}</style>
 <script>
 /* sale checklist: each item keeps its own letter, so removed items close up with no gaps */
@@ -3372,6 +3372,14 @@ body.locked .form-panel{opacity:.55}
 /* Save PDF: draw the check as real SVG in the snapshot copy */
 (function(){ var dcf=window.dcFill; if(!dcf) return; window.dcFill=function(doc){ var r=dcf.apply(this,arguments); try{ var d=(doc&&doc.querySelectorAll)?doc:document; if(d===document) return r;
   d.querySelectorAll('.box.on').forEach(function(b){ if(b.querySelector('.sx-ck')||b.offsetParent===null&&getComputedStyle(b).display==='none') return; b.classList.add('sx-svgchk'); b.insertAdjacentHTML('beforeend','<svg class="sx-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.2 5.2L20.5 5.8" fill="none" stroke="#000" stroke-width="3.6" stroke-linecap="square"/></svg>'); }); }catch(e){} return r; }; })();
+</script>
+<style>.sx-fox{width:26px;height:26px;display:block;margin:-4px 0}</style>
+<script>
+/* CARFAX: black-and-white line fox instead of the color emoji */
+(function(){ var FOX='<svg class="sx-fox" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-label="CARFAX"><path d="M3 3.5l5 5h8l5-5-1 8.5-8 9-8-9z"/><path d="M4 12l5.5 2.5L12 20.5l2.5-6L20 12"/><circle cx="9" cy="11.6" r=".9" fill="#000"/><circle cx="15" cy="11.6" r=".9" fill="#000"/><path d="M11 18.3h2" stroke-width="2.4"/></svg>';
+  function fix(root){ (root||document).querySelectorAll('.citem[data-key$=":CARFAX"] .lab').forEach(function(l){ if(l.textContent.indexOf('\ud83e\udd8a')>=0&&!l.querySelector('.sx-fox')) l.innerHTML=FOX; }); }
+  var cf=document.querySelector('#saleChecklist .citem[data-key="saleChecklist:CARFAX"] .lab'); if(cf&&window.MutationObserver) new MutationObserver(function(){ fix(); }).observe(cf,{childList:true,characterData:true,subtree:true});
+  var dcf=window.dcFill; if(dcf) window.dcFill=function(doc){ var r=dcf.apply(this,arguments); try{ if(doc&&doc.querySelectorAll) fix(doc); }catch(e){} return r; }; fix(); })();
 </script>
 
 </body>
