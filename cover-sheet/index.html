@@ -3336,6 +3336,13 @@ body.locked .form-panel{opacity:.55}
   function sync(){ bx.forEach(function(b){ var sb=b.closest('.sbox'); if(sb) sb.classList.toggle('sx-act',b.classList.contains('on')); }); }
   if(window.MutationObserver) bx.forEach(function(b){ new MutationObserver(sync).observe(b,{attributes:true,attributeFilter:['class']}); }); sync(); })();
 </script>
+<style>#lockBtn{display:inline-flex;align-items:center}#lockBtn .hico{width:16px;height:16px;margin-right:6px;flex:none}</style>
+<script>
+/* Lock button: line icon to match the History clock */
+(function(){ function add(){ var b=document.getElementById('lockBtn'); if(!b) return false; if(b.querySelector('.hico')) return true;
+  b.innerHTML='<svg class="hico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Lock'; return true; }
+  if(!add()){ var n=0, t=setInterval(function(){ if(add()||++n>40) clearInterval(t); },100); } })();
+</script>
 
 </body>
 </html>
