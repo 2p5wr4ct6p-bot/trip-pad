@@ -3329,6 +3329,13 @@ body.locked .form-panel{opacity:.55}
       else { var tr=cell.querySelector(':scope > .tag[style*="margin-left"]'); if(tr){ tr.classList.add('own'); tr.style.marginLeft=''; } } } }
 })();
 </script>
+<style>.sbox.sx-act{background:#c6e500;border-width:3px}</style>
+<script>
+/* deal structure: chosen box gets lime fill */
+(function(){ var bx=[].slice.call(document.querySelectorAll('#sheet .struct .box[data-s]')); if(!bx.length) return;
+  function sync(){ bx.forEach(function(b){ var sb=b.closest('.sbox'); if(sb) sb.classList.toggle('sx-act',b.classList.contains('on')); }); }
+  if(window.MutationObserver) bx.forEach(function(b){ new MutationObserver(sync).observe(b,{attributes:true,attributeFilter:['class']}); }); sync(); })();
+</script>
 
 </body>
 </html>
