@@ -3373,10 +3373,12 @@ body.locked .form-panel{opacity:.55}
 (function(){ var dcf=window.dcFill; if(!dcf) return; window.dcFill=function(doc){ var r=dcf.apply(this,arguments); try{ var d=(doc&&doc.querySelectorAll)?doc:document; if(d===document) return r;
   d.querySelectorAll('.box.on').forEach(function(b){ if(b.querySelector('.sx-ck')||b.offsetParent===null&&getComputedStyle(b).display==='none') return; b.classList.add('sx-svgchk'); b.insertAdjacentHTML('beforeend','<svg class="sx-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.2 5.2L20.5 5.8" fill="none" stroke="#000" stroke-width="3.6" stroke-linecap="square"/></svg>'); }); }catch(e){} return r; }; })();
 </script>
-<style>.sx-fox{width:26px;height:26px;display:block;margin:-4px 0}</style>
+<style>.sx-fox{width:20px;height:20px;display:block}</style>
 <script>
-/* CARFAX: black-and-white line fox instead of the color emoji */
-(function(){ var FOX='<svg class="sx-fox" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-label="CARFAX"><path d="M3 3.5l5 5h8l5-5-1 8.5-8 9-8-9z"/><path d="M4 12l5.5 2.5L12 20.5l2.5-6L20 12"/><circle cx="9" cy="11.6" r=".9" fill="#000"/><circle cx="15" cy="11.6" r=".9" fill="#000"/><path d="M11 18.3h2" stroke-width="2.4"/></svg>';
+/* CARFAX: the fox emoji, turned black and white (drawn once to an image so print and PDF match) */
+(function(){ var url=''; try{ var c=document.createElement('canvas'); c.width=c.height=72; var x=c.getContext('2d'); x.textAlign='center'; x.textBaseline='middle'; x.font='58px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; x.fillText('\ud83e\udd8a',36,40);
+    var d=x.getImageData(0,0,72,72), p=d.data; for(var i=0;i<p.length;i+=4){ var v=.3*p[i]+.59*p[i+1]+.11*p[i+2]; v=Math.max(0,Math.min(255,(v-128)*1.6+60)); p[i]=p[i+1]=p[i+2]=v; } x.putImageData(d,0,0); url=c.toDataURL('image/png'); }catch(e){}
+  if(!url) return; var FOX='<img class="sx-fox" src="'+url+'" alt="CARFAX">';
   function fix(root){ (root||document).querySelectorAll('.citem[data-key$=":CARFAX"] .lab').forEach(function(l){ if(l.textContent.indexOf('\ud83e\udd8a')>=0&&!l.querySelector('.sx-fox')) l.innerHTML=FOX; }); }
   var cf=document.querySelector('#saleChecklist .citem[data-key="saleChecklist:CARFAX"] .lab'); if(cf&&window.MutationObserver) new MutationObserver(function(){ fix(); }).observe(cf,{childList:true,characterData:true,subtree:true});
   var dcf=window.dcFill; if(dcf) window.dcFill=function(doc){ var r=dcf.apply(this,arguments); try{ if(doc&&doc.querySelectorAll) fix(doc); }catch(e){} return r; }; fix(); })();
