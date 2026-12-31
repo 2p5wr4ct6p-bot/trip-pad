@@ -3306,6 +3306,19 @@ body.locked .form-panel{opacity:.55}
   function sync(){ var p=document.querySelector('.nuseg button[aria-pressed="true"]'), u=!!p&&p.dataset.n==='USED'; c.classList.toggle('nuoff',u); c.classList.toggle('nuall',u); if(tg) tg.classList.toggle('sx-tghide',u); }
   var seg=document.querySelector('.nuseg'); if(seg&&window.MutationObserver) new MutationObserver(sync).observe(seg,{subtree:true,attributes:true,attributeFilter:['aria-pressed']}); sync(); })();
 </script>
+<script>
+/* used car: drop REBATE FORM(S) from the checklist entirely (box, label and its D) */
+(function(){ var c=document.querySelector('#saleChecklist .citem[data-key="saleChecklist:REBATE FORM(S)"]'); if(!c) return; var tg=c.querySelector(':scope > .tag[style*="margin-left"]');
+  function sync(){ var p=document.querySelector('.nuseg button[aria-pressed="true"]'), u=!!p&&p.dataset.n==='USED'; c.classList.toggle('nuoff',u); if(tg) tg.classList.toggle('sx-tghide',u); }
+  var seg=document.querySelector('.nuseg'); if(seg&&window.MutationObserver) new MutationObserver(sync).observe(seg,{subtree:true,attributes:true,attributeFilter:['aria-pressed']}); sync(); })();
+</script>
+<script>
+/* cash deal: drop CU MEMBERSHIP FORM from the checklist entirely (box, label and its C) */
+(function(){ var c=document.querySelector('#saleChecklist .citem[data-key="saleChecklist:CU MEMBERSHIP FORM"]'); if(!c) return; var nx=c.nextElementSibling, tg=nx&&nx.querySelector(':scope > .tag');
+  function sync(){ var u=!!document.querySelector('input[name="struct"][value="CASH"]:checked'); c.classList.toggle('nuoff',u); if(tg) tg.classList.toggle('sx-tghide',u); }
+  var later=function(){ setTimeout(sync,60); }; document.querySelectorAll('input[name="struct"]').forEach(function(r){ r.addEventListener('change',later); }); document.querySelectorAll('#structSeg label,.box[data-s]').forEach(function(b){ b.addEventListener('click',later); });
+  var clr=document.getElementById('clearBtn'); if(clr) clr.addEventListener('click',later); var fl=window.dsFill; if(fl) window.dsFill=function(){ var r=fl.apply(this,arguments); later(); return r; }; later(); })();
+</script>
 
 </body>
 </html>
