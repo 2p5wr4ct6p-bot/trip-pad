@@ -3402,6 +3402,17 @@ body.locked .form-panel{opacity:.55}
 #sheet .dealbox .dnum{color:#000!important;padding:2px 14px;font-size:28px!important;min-width:120px;text-align:center;display:flex;align-items:center;justify-content:center}
 #sheet .dealbox .dnum[data-v]:empty{display:none}
 #sheet .dealbox .dnum[data-v]:not(:empty) + .dnum{display:none}</style>
+<style>#sheet img.banklogo.sx-lime{background:#000;padding:6px 10px;box-sizing:content-box}</style>
+<script>
+/* lender logos on the sheet: lime on a black badge */
+(function(){ var cache={};
+  function conv(src,cb){ if(cache[src]) return cb(cache[src]); var im=new Image(); im.onload=function(){ try{ var c=document.createElement('canvas'); c.width=im.naturalWidth; c.height=im.naturalHeight; var x=c.getContext('2d'); x.drawImage(im,0,0); var d=x.getImageData(0,0,c.width,c.height),p=d.data;
+      for(var i=0;i<p.length;i+=4){ if(p[i+3]<20) continue; var r=p[i],g=p[i+1],b=p[i+2],l=.3*r+.59*g+.11*b,sat=Math.max(r,g,b)-Math.min(r,g,b); if((l>225&&sat<30)||l>170) p[i+3]=0; else { p[i]=198; p[i+1]=229; p[i+2]=0; } }
+      x.putImageData(d,0,0); cache[src]=c.toDataURL('image/png'); cb(cache[src]); }catch(e){} }; im.src=src; }
+  function fix(root){ (root||document).querySelectorAll('#sheet img.banklogo').forEach(function(img){ if(img.dataset.sxLime===img.src) return; var o=img.src; if(!o) return;
+      conv(o,function(u){ if(img.src!==o) return; img.src=u; img.dataset.sxLime=u; img.classList.add('sx-lime'); }); }); }
+  var sh=document.getElementById('sheet'); if(sh&&window.MutationObserver) new MutationObserver(function(){ fix(); }).observe(sh,{subtree:true,childList:true,attributes:true,attributeFilter:['src']}); fix(); })();
+</script>
 
 </body>
 </html>
