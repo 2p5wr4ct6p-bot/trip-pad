@@ -3299,6 +3299,13 @@ body.locked .form-panel{opacity:.55}
   b.insertAdjacentHTML('afterbegin','<svg class="hico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8.3"/><path d="M3 3.5v4.8h4.8"/><path d="M12 7.5V12l3 2"/></svg>'); return true; }
   if(!add()){ var n=0, t=setInterval(function(){ if(add()||++n>40) clearInterval(t); },100); } })();
 </script>
+<style>.citem .tag.sx-tghide{visibility:hidden}</style>
+<script>
+/* used car: drop the TCUV checklist item entirely (box, label and its V) */
+(function(){ var c=document.querySelector('#saleChecklist .citem[data-key="saleChecklist:TCUV"]'); if(!c) return; var nx=c.nextElementSibling, tg=nx&&nx.querySelector(':scope > .tag');
+  function sync(){ var p=document.querySelector('.nuseg button[aria-pressed="true"]'), u=!!p&&p.dataset.n==='USED'; c.classList.toggle('nuoff',u); c.classList.toggle('nuall',u); if(tg) tg.classList.toggle('sx-tghide',u); }
+  var seg=document.querySelector('.nuseg'); if(seg&&window.MutationObserver) new MutationObserver(sync).observe(seg,{subtree:true,attributes:true,attributeFilter:['aria-pressed']}); sync(); })();
+</script>
 
 </body>
 </html>
