@@ -3355,6 +3355,24 @@ body.locked .form-panel{opacity:.55}
 #structSeg label span{display:inline-flex;align-items:center;gap:7px}
 #structSeg label span::before{width:15px;height:15px;border:2px solid #000;background:#fff;flex:none;display:inline-flex;align-items:center;justify-content:center;font:700 14px/1 Arial,Helvetica,sans-serif;color:transparent;box-sizing:border-box;content:"\2713"}
 #structSeg input:checked + span::before{color:#000;border-width:2.5px}</style>
+<style>/* one drawn check mark everywhere, so it looks the same on every computer and in the PDF */
+.box.on::after{content:""!important;inset:1px!important;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 12.5l5.2 5.2L20.5 5.8' fill='none' stroke='%23000' stroke-width='3.6' stroke-linecap='square' stroke-linejoin='miter'/%3E%3C/svg%3E") center/100% 100% no-repeat!important}
+#structSeg label span::before{content:""!important}
+#structSeg input:checked + span::before{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 12.5l5.2 5.2L20.5 5.8' fill='none' stroke='%23000' stroke-width='3.6' stroke-linecap='square' stroke-linejoin='miter'/%3E%3C/svg%3E") center/88% 88% no-repeat}
+#lockBtn .hico{width:16px;height:16px;margin-right:6px;flex:none}.lockbar .hico{width:15px;height:15px;vertical-align:-2px;margin-right:6px}</style>
+<script>
+/* keep the line lock icon when the button flips to Unlock */
+(function(){ var C='<rect x="5" y="11" width="14" height="10" rx="2"/>', S='<svg class="hico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+  function fix(){ var b=document.getElementById('lockBtn'); if(!b) return false; if(!b.querySelector('.hico')){ var un=/unlock/i.test(b.textContent); b.innerHTML=S+C+(un?'<path d="M8 11V7a4 4 0 0 1 7.5-2"/>':'<path d="M8 11V7a4 4 0 0 1 8 0v4"/>')+'</svg>'+(un?'Unlock':'Lock'); }
+    var sp=document.querySelector('.lockbar span'); if(sp&&!sp.querySelector('.hico')) sp.innerHTML=S+C+'<path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>This sheet is locked. Unlock it to make changes.'; return true; }
+  var n=0, t=setInterval(function(){ if(fix()||++n>40){ clearInterval(t); var b=document.getElementById('lockBtn'); if(b&&window.MutationObserver) new MutationObserver(fix).observe(b,{childList:true,characterData:true,subtree:true}); } },100); })();
+</script>
+<style>.box.on.sx-svgchk::after{background:none!important}.box .sx-ck{position:absolute;inset:1px;width:calc(100% - 2px);height:calc(100% - 2px)}</style>
+<script>
+/* Save PDF: draw the check as real SVG in the snapshot copy */
+(function(){ var dcf=window.dcFill; if(!dcf) return; window.dcFill=function(doc){ var r=dcf.apply(this,arguments); try{ var d=(doc&&doc.querySelectorAll)?doc:document; if(d===document) return r;
+  d.querySelectorAll('.box.on').forEach(function(b){ if(b.querySelector('.sx-ck')||b.offsetParent===null&&getComputedStyle(b).display==='none') return; b.classList.add('sx-svgchk'); b.insertAdjacentHTML('beforeend','<svg class="sx-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.2 5.2L20.5 5.8" fill="none" stroke="#000" stroke-width="3.6" stroke-linecap="square"/></svg>'); }); }catch(e){} return r; }; })();
+</script>
 
 </body>
 </html>
