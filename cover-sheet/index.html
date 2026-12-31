@@ -3413,6 +3413,9 @@ body.locked .form-panel{opacity:.55}
       conv(o,function(u){ if(img.src!==o) return; img.src=u; img.dataset.sxLime=u; img.classList.add('sx-lime'); }); }); }
   var sh=document.getElementById('sheet'); if(sh&&window.MutationObserver) new MutationObserver(function(){ fix(); }).observe(sh,{subtree:true,childList:true,attributes:true,attributeFilter:['src']}); fix(); })();
 </script>
+<style>/* bank / credit union label: black text, lime dots (matches the lime-on-black logos) */
+#sheet .banklbl .bk,#sheet .banklbl .bk *{color:#000!important;background:none!important;-webkit-text-fill-color:#000!important}
+#sheet .banklbl .bkdots i{background:#c6e500!important;box-shadow:0 0 0 1.5px #000}</style>
 
 </body>
 </html>
