@@ -3394,6 +3394,8 @@ body.locked .form-panel{opacity:.55}
   var lb=document.querySelector('#saleChecklist .citem[data-key="saleChecklist:INVOICE"] .lab'); if(lb&&window.MutationObserver) new MutationObserver(function(){ fix(); }).observe(lb,{childList:true,characterData:true,subtree:true});
   var dcf=window.dcFill; if(dcf) window.dcFill=function(doc){ var r=dcf.apply(this,arguments); try{ if(doc&&doc.querySelectorAll) fix(doc); }catch(e){} return r; }; fix(); })();
 </script>
+<style>/* bolder checklist box outlines to match the bold labels */
+#sheet .citem .box{border-width:3px!important}</style>
 
 </body>
 </html>
